@@ -17,7 +17,10 @@ La app ya tiene el flujo visual y buena parte del MVP:
 
 Limitaciones principales:
 
-- Todo se guarda en `localStorage`: cada navegador tiene su propia copia.
+- Los datos de juego (boletos, pagos, avisos, resultados y cierre) siguen en `localStorage`:
+  cada navegador tiene su propia copia hasta terminar P2.2 y P2.3.
+- La autenticación ya puede usar Supabase (email + contraseña) si se configuran las variables de
+  entorno; sin ellas la app funciona en modo local con la cuenta demo.
 - El calendario solo guarda la jornada activa y el sync real no está probado.
 - El tercer partido elegido por el admin solo cambia en su navegador.
 - El bote se acumula en local; el reparto entre dispositivos necesita Supabase.
@@ -95,14 +98,35 @@ Decisiones tomadas:
 
 Objetivo: que varias personas usen la app desde móviles distintos y compartan los mismos datos.
 
-- [ ] Crear proyecto Supabase.
-- [ ] Diseñar esquema: usuarios, porras, jornadas, partidos, boletos, resultados, pagos, avisos y configuración.
-- [ ] Definir políticas RLS y rol de administrador.
-- [ ] Migrar autenticación y sesión.
-- [ ] Migrar boletos, pagos, avisos, cierre y tercer partido.
-- [ ] Sustituir hooks de `localStorage` por acceso a Supabase.
+La migración se hace por fases, manteniendo siempre el modo local como respaldo mientras
+`NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` estén vacías.
+
+### P2.1 — Cliente, esquema y autenticación
+
+- [x] Crear proyecto Supabase (cuenta del organizador).
+- [x] Instalar `@supabase/supabase-js` y crear `src/lib/supabase.ts`.
+- [x] Diseñar el esquema SQL en `supabase/migrations/` (perfiles, configuración, control de jornada,
+      boletos, resultados, tercer partido, pagos y avisos).
+- [x] Definir políticas RLS y el rol de administrador (`public.is_admin()`).
+- [x] Migrar autenticación y sesión con email + contraseña.
+- [x] Crear el perfil automáticamente al registrarse (`handle_new_user`).
+
+### P2.2 — Boletos, resultados, tercer partido y cierre
+
+- [ ] Migrar boletos, resultados, tercer partido y control de cierre.
+- [ ] Sustituir los hooks de `localStorage` por acceso a Supabase en estos dominios.
+- [ ] Mantener el bloqueo de duplicados con la firma del boleto.
+
+### P2.3 — Pagos, avisos y configuración
+
+- [ ] Migrar pagos, avisos y configuración de la porra.
+- [ ] Repuntar los hooks `use-payments` y `use-config`.
+
+### P2.4 — Tiempo real, importación y documentación
+
 - [ ] Añadir actualizaciones en tiempo real donde aporten valor.
 - [ ] Importar los datos demo actuales.
+- [ ] Documentar la puesta en marcha de Supabase.
 
 **Criterio de cierre:** dos dispositivos ven el mismo boleto, el mismo estado de pago y la misma clasificación.
 
@@ -137,9 +161,9 @@ Objetivo: que la jornada y los resultados se actualicen sin trabajo manual.
 
 ## Orden inmediato recomendado
 
-1. P0: commit, README y test permanente.
-2. P1: motor de puntuación, panel de resultados, clasificación y bote reales.
-3. Empezar la migración a Supabase.
+1. ~~P0: commit, README y test permanente.~~ ✅
+2. ~~P1: motor de puntuación, panel de resultados, clasificación y bote reales.~~ ✅
+3. P2: migración a Supabase (en curso, P2.1 completada).
 
 ## Decisiones resueltas en P1
 

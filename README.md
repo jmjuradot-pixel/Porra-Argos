@@ -6,7 +6,7 @@ PWA privada para gestionar una porra de fútbol centrada en el Sevilla FC y el R
 
 - Next.js 15 + React 19 + TypeScript
 - Tailwind CSS
-- Persistencia actual en `localStorage`
+- Persistencia local en `localStorage` (modo demo) y capa multiusuario opcional con Supabase
 - Calendario versionado en `src/data/fixtures.json`
 - Sincronización opcional con football-data.org mediante GitHub Actions
 
@@ -101,14 +101,44 @@ de pago desde **Admin → Ajustes de la porra**.
 
 ## Variables de entorno
 
-Copia `.env.example` a `.env.local` si vas a usar la sincronización de calendario.
+Copia `.env.example` a `.env.local` y rellena lo que necesites.
 
 | Variable | Uso |
 |---|---|
 | `FOOTBALL_DATA_API_KEY` | Clave de football-data.org para `npm run sync-fixtures` |
 | `FOOTBALL_DATA_SEASON` | Temporada opcional, por ejemplo `2026` |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase (capa multiusuario) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon key pública de Supabase |
 
-La app no necesita la clave para arrancar: solo el script de sincronización.
+La app no necesita ninguna clave para arrancar: sin variables funciona en modo local.
+
+## Modo local y modo Supabase
+
+La app arranca en **modo local** (todo en `localStorage`) mientras `NEXT_PUBLIC_SUPABASE_URL` y
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` estén vacías. En ese modo está disponible la cuenta demo y el botón
+**Probar con cuenta demo**.
+
+Al rellenar esas dos variables, la app pasa a **modo Supabase**: el registro y el inicio de sesión se
+hacen con email + contraseña contra tu proyecto, y el botón demo desaparece.
+
+### Puesta en marcha de Supabase (P2.1)
+
+1. Crea un proyecto en [supabase.com](https://supabase.com).
+2. En **Project Settings → API** copia la URL y la anon key a `.env.local`:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_anon_key
+   ```
+
+3. En el **SQL Editor** ejecuta, en orden, los ficheros de `supabase/migrations/`:
+   `0001_auth.sql`, `0002_game.sql` y `0003_money.sql`.
+4. Registra tu cuenta desde la pantalla de acceso.
+5. Nombra al primer administrador con:
+
+   ```sql
+   update public.profiles set role = 'admin' where email = 'tu@email.com';
+   ```
 
 En PowerShell:
 
@@ -127,6 +157,8 @@ src/
   data/                Calendario y overrides versionados
   hooks/               Sesión, pagos, cierre y tercer partido
   lib/                 Dominio, almacenamiento y utilidades
+supabase/
+  migrations/          Esquema SQL y políticas RLS para Supabase
 scripts/
   sync-fixtures.mjs    Sincronización con football-data.org
   smoke.mjs            Smoke test headless
@@ -134,9 +166,15 @@ scripts/
 
 ## Estado del proyecto
 
-Esta versión es un MVP local-first. Los usuarios, boletos, pagos, avisos, resultados y el estado de la jornada viven en `localStorage`, por lo que cada navegador mantiene su propia copia.
+Esta versión es un MVP local-first con una capa multiusuario opcional en marcha.
 
-El motor de resultados, la puntuación, las clasificaciones y el bote ya son reales y se calculan desde los datos locales. La migración a Supabase/PostgreSQL está planificada en `ROADMAP.md`.
+- **Autenticación (P2.1):** ya funciona con Supabase (email + contraseña) o en modo local con la
+  cuenta demo, según las variables de entorno.
+- **Datos de juego:** los boletos, pagos, avisos, resultados y el estado de la jornada siguen en
+  `localStorage`, por lo que cada navegador mantiene su propia copia hasta completar P2.2 y P2.3.
+
+El motor de resultados, la puntuación, las clasificaciones y el bote ya son reales y se calculan desde
+los datos locales. El plan completo de migración está en `ROADMAP.md`.
 
 ## Calendario
 

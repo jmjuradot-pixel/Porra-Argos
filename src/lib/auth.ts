@@ -1,4 +1,5 @@
 import type { SessionUser, UserRole } from "./types";
+import { getSupabase, isSupabaseEnabled } from "./supabase";
 
 export const SESSION_EVENT = "porra-argos:session-change";
 
@@ -30,6 +31,16 @@ export function initialsFromName(name: string) {
 
   return name.trim().slice(0, 2).toUpperCase();
 }
+
+function notifySessionChange() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SESSION_EVENT));
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              Modo local (demo)                             */
+/* -------------------------------------------------------------------------- */
 
 function readUsers(): StoredUser[] {
   if (typeof window === "undefined") {
@@ -77,11 +88,7 @@ function toSession(user: StoredUser): SessionUser {
   };
 }
 
-function notifySessionChange() {
-  window.dispatchEvent(new Event(SESSION_EVENT));
-}
-
-function persistSession(user: SessionUser) {
+function persistLocalSession(user: SessionUser) {
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(user));
   notifySessionChange();
 }
@@ -114,11 +121,7 @@ async function hashPassword(password: string) {
   return fallbackHash(password);
 }
 
-export function listUsers(): SessionUser[] {
-  return readUsers().map(toSession);
-}
-
-export function getSession(): SessionUser | null {
+function readLocalSession(): SessionUser | null {
   if (typeof window === "undefined") {
     return null;
   }
@@ -142,7 +145,174 @@ export function getSession(): SessionUser | null {
   }
 }
 
-export async function loginUser(email: string, password: string) {
+/* -------------------------------------------------------------------------- */
+/*                            Modo Supabase (real)                            */
+/* -------------------------------------------------------------------------- */
+
+type SupabaseUser = {
+  id: string;
+  email?: string | null;
+  user_metadata?: Record<string, unknown> | null;
+};
+
+export type AuthResult =
+  | { session: SessionUser }
+  | { error: string }
+  | { info: string };
+
+let cachedSession: SessionUser | null = null;
+let initPromise: Promise<void> | null = null;
+let subscribed = false;
+
+function translateAuthError(message: string | undefined) {
+  const text = message ?? "";
+
+  if (/invalid login credentials/i.test(text)) {
+    return "Email o contraseña incorrectos.";
+  }
+
+  if (/email not confirmed/i.test(text)) {
+    return "Confirma tu email antes de entrar (revisa tu correo).";
+  }
+
+  if (/already registered|already exists/i.test(text)) {
+    return "Ya existe una cuenta con ese email.";
+  }
+
+  if (/at least 6 characters|password should be/i.test(text)) {
+    return "La contraseña debe tener al menos 6 caracteres.";
+  }
+
+  if (/invalid format|validate email/i.test(text)) {
+    return "Introduce un email válido.";
+  }
+
+  if (/rate limit|too many/i.test(text)) {
+    return "Demasiados intentos. Espera un momento e inténtalo de nuevo.";
+  }
+
+  return text || "No se pudo completar la operación.";
+}
+
+function sessionFromUser(user: SupabaseUser): SessionUser {
+  const meta = user.user_metadata ?? {};
+  const name =
+    (typeof meta.name === "string" && meta.name) || user.email?.split("@")[0] || "Jugador";
+  const initials =
+    (typeof meta.initials === "string" && meta.initials) || initialsFromName(name);
+
+  return {
+    id: user.id,
+    name,
+    email: user.email ?? "",
+    initials,
+    role: "player",
+  };
+}
+
+async function loadProfile(user: SupabaseUser): Promise<SessionUser> {
+  const supabase = getSupabase();
+  const fallback = sessionFromUser(user);
+
+  if (!supabase) {
+    return fallback;
+  }
+
+  const { data } = await supabase
+    .from("profiles")
+    .select("id, name, email, initials, role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!data) {
+    return fallback;
+  }
+
+  return {
+    id: data.id,
+    name: data.name,
+    email: data.email ?? fallback.email,
+    initials: data.initials,
+    role: data.role as UserRole,
+  };
+}
+
+/**
+ * Inicializa la sesión de Supabase y escucha cambios de autenticación.
+ * En modo local no hace nada: la sesión se lee directamente de `localStorage`.
+ */
+export async function initAuth(): Promise<void> {
+  const supabase = getSupabase();
+
+  if (!supabase) {
+    return;
+  }
+
+  if (initPromise) {
+    return initPromise;
+  }
+
+  initPromise = (async () => {
+    const { data } = await supabase.auth.getSession();
+    cachedSession = data.session ? await loadProfile(data.session.user) : null;
+    notifySessionChange();
+
+    if (!subscribed) {
+      subscribed = true;
+      supabase.auth.onAuthStateChange((_event, session) => {
+        if (!session) {
+          cachedSession = null;
+          notifySessionChange();
+          return;
+        }
+
+        // Diferimos la consulta para no bloquear el callback de Supabase.
+        setTimeout(async () => {
+          cachedSession = await loadProfile(session.user);
+          notifySessionChange();
+        }, 0);
+      });
+    }
+  })();
+
+  return initPromise;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                 API común                                  */
+/* -------------------------------------------------------------------------- */
+
+export function listUsers(): SessionUser[] {
+  return readUsers().map(toSession);
+}
+
+export function getSession(): SessionUser | null {
+  if (isSupabaseEnabled()) {
+    return cachedSession;
+  }
+
+  return readLocalSession();
+}
+
+export async function loginUser(email: string, password: string): Promise<AuthResult> {
+  const supabase = getSupabase();
+
+  if (supabase) {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+
+    if (error || !data.user) {
+      return { error: translateAuthError(error?.message) } as const;
+    }
+
+    const session = await loadProfile(data.user);
+    cachedSession = session;
+    notifySessionChange();
+    return { session };
+  }
+
   await ensureSeedUser();
   const normalizedEmail = email.trim().toLowerCase();
   const passwordHash = await hashPassword(password);
@@ -155,15 +325,17 @@ export async function loginUser(email: string, password: string) {
   }
 
   const session = toSession(user);
-  persistSession(session);
+  persistLocalSession(session);
   return { session } as const;
 }
 
-export async function registerUser(name: string, email: string, password: string) {
-  await ensureSeedUser();
+export async function registerUser(
+  name: string,
+  email: string,
+  password: string
+): Promise<AuthResult> {
   const normalizedName = name.trim();
   const normalizedEmail = email.trim().toLowerCase();
-  const users = readUsers();
 
   if (normalizedName.length < 3) {
     return { error: "El alias debe tener al menos 3 caracteres." } as const;
@@ -176,6 +348,43 @@ export async function registerUser(name: string, email: string, password: string
   if (password.length < 8) {
     return { error: "La contraseña debe tener al menos 8 caracteres." } as const;
   }
+
+  const supabase = getSupabase();
+
+  if (supabase) {
+    const { data, error } = await supabase.auth.signUp({
+      email: normalizedEmail,
+      password,
+      options: {
+        data: {
+          name: normalizedName,
+          initials: initialsFromName(normalizedName),
+        },
+      },
+    });
+
+    if (error) {
+      return { error: translateAuthError(error.message) } as const;
+    }
+
+    if (data.user && data.user.identities && data.user.identities.length === 0) {
+      return { error: "Ya existe una cuenta con ese email." } as const;
+    }
+
+    if (!data.session || !data.user) {
+      return {
+        info: "Cuenta creada. Revisa tu correo para confirmarla antes de entrar.",
+      } as const;
+    }
+
+    const session = await loadProfile(data.user);
+    cachedSession = session;
+    notifySessionChange();
+    return { session };
+  }
+
+  await ensureSeedUser();
+  const users = readUsers();
 
   if (users.some((user) => user.email.toLowerCase() === normalizedEmail)) {
     return { error: "Ya existe una cuenta con ese email." } as const;
@@ -197,11 +406,20 @@ export async function registerUser(name: string, email: string, password: string
 
   writeUsers([...users, user]);
   const session = toSession(user);
-  persistSession(session);
+  persistLocalSession(session);
   return { session } as const;
 }
 
-export function logoutUser() {
+export async function logoutUser() {
+  const supabase = getSupabase();
+
+  if (supabase) {
+    await supabase.auth.signOut();
+    cachedSession = null;
+    notifySessionChange();
+    return;
+  }
+
   if (typeof window === "undefined") {
     return;
   }
@@ -214,3 +432,7 @@ export const demoCredentials = {
   email: DEMO_USER.email,
   password: DEMO_PASSWORD,
 };
+
+export function isDemoMode() {
+  return !isSupabaseEnabled();
+}

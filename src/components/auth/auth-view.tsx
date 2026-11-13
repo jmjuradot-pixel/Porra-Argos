@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { useSession } from "@/hooks/use-session";
-import { demoCredentials, loginUser, logoutUser, registerUser } from "@/lib/auth";
+import { demoCredentials, isDemoMode, loginUser, logoutUser, registerUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 type Mode = "login" | "register";
@@ -13,6 +13,7 @@ type Mode = "login" | "register";
 export function AuthView() {
   const router = useRouter();
   const { session, ready } = useSession();
+  const demoMode = isDemoMode();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,15 +22,18 @@ export function AuthView() {
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const switchMode = (nextMode: Mode) => {
     setMode(nextMode);
     setError(null);
+    setInfo(null);
   };
 
   const handleLogin = async (loginEmail = email, loginPassword = password) => {
     setError(null);
+    setInfo(null);
     setSubmitting(true);
 
     try {
@@ -50,6 +54,7 @@ export function AuthView() {
   const handleRegister = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+    setInfo(null);
 
     if (password !== confirmPassword) {
       setError("Las contraseñas no coinciden.");
@@ -65,10 +70,15 @@ export function AuthView() {
 
     try {
       const result = await registerUser(name, email, password);
-      const message = "error" in result ? result.error : null;
 
-      if (message) {
-        setError(message);
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+
+      if ("info" in result) {
+        setInfo(result.info);
+        setMode("login");
         return;
       }
 
@@ -229,6 +239,7 @@ export function AuthView() {
               </label>
 
               {error ? <AuthError message={error} /> : null}
+              {info ? <AuthInfo message={info} /> : null}
 
               <button
                 className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary-container font-label-lg text-label-lg text-on-primary transition-opacity disabled:opacity-60"
@@ -239,19 +250,23 @@ export function AuthView() {
                 {submitting ? "Entrando" : "Entrar"}
               </button>
 
-              <button
-                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border-subtle bg-surface-base font-label-md text-label-md text-text-secondary"
-                disabled={submitting}
-                onClick={handleDemo}
-                type="button"
-              >
-                <Icon className="text-[17px] text-golden-ball" filled name="stars" />
-                Probar con cuenta demo
-              </button>
+              {demoMode ? (
+                <>
+                  <button
+                    className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border-subtle bg-surface-base font-label-md text-label-md text-text-secondary"
+                    disabled={submitting}
+                    onClick={handleDemo}
+                    type="button"
+                  >
+                    <Icon className="text-[17px] text-golden-ball" filled name="stars" />
+                    Probar con cuenta demo
+                  </button>
 
-              <p className="mt-3 text-center font-body-sm text-[10px] text-text-tertiary">
-                Demo: {demoCredentials.email} · {demoCredentials.password}
-              </p>
+                  <p className="mt-3 text-center font-body-sm text-[10px] text-text-tertiary">
+                    Demo: {demoCredentials.email} · {demoCredentials.password}
+                  </p>
+                </>
+              ) : null}
             </form>
           ) : (
             <form className="p-5" onSubmit={handleRegister}>
@@ -350,6 +365,7 @@ export function AuthView() {
               </label>
 
               {error ? <AuthError message={error} /> : null}
+              {info ? <AuthInfo message={info} /> : null}
 
               <button
                 className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary-container font-label-lg text-label-lg text-on-primary transition-opacity disabled:opacity-60"
@@ -361,7 +377,9 @@ export function AuthView() {
               </button>
 
               <p className="mt-3 text-center font-body-sm text-[10px] text-text-tertiary">
-                De momento la cuenta se guarda solo en este navegador.
+                {demoMode
+                  ? "De momento la cuenta se guarda solo en este navegador."
+                  : "Tu cuenta se guarda de forma segura en Supabase."}
               </p>
             </form>
           )}
@@ -379,6 +397,18 @@ function AuthError({ message }: { message: string }) {
     >
       <Icon className="mt-0.5 text-[15px] text-sevilla-red" name="error" />
       <p className="font-body-sm text-body-sm text-sevilla-red">{message}</p>
+    </div>
+  );
+}
+
+function AuthInfo({ message }: { message: string }) {
+  return (
+    <div
+      className="mt-3 flex items-start gap-2 rounded-lg border border-primary/25 bg-primary/10 px-3 py-2"
+      role="status"
+    >
+      <Icon className="mt-0.5 text-[15px] text-primary" filled name="mark_email_read" />
+      <p className="font-body-sm text-body-sm text-text-secondary">{message}</p>
     </div>
   );
 }
