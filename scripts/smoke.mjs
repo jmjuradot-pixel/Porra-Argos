@@ -451,6 +451,60 @@ try {
   assert(adminBody.includes("Jornada 10"), "El panel no muestra la jornada activa");
   pass("la administradora accede al panel de administración");
 
+  const addResultGoals = async (cardLabel, stepperIndex, times) => {
+    for (let index = 0; index < times; index += 1) {
+      const clicked = await evaluate(`(() => {
+        const card = [...document.querySelectorAll("article")].find((node) =>
+          node.textContent.includes(${JSON.stringify(cardLabel)})
+        );
+        if (!card) return false;
+        const buttons = [...card.querySelectorAll('button[aria-label^="Sumar un gol"]')];
+        const button = buttons[${stepperIndex}];
+        if (!button) return false;
+        button.click();
+        return true;
+      })()`);
+
+      assert(clicked, `No encuentro el marcador ${stepperIndex} de ${cardLabel}`);
+      await sleep(120);
+    }
+  };
+
+  await addResultGoals("Sevilla", 0, 2);
+  await addResultGoals("Sevilla", 1, 1);
+  await addResultGoals("Betis", 0, 1);
+  await addResultGoals("Betis", 1, 1);
+  await clickThirdPick("Local");
+  await sleep(200);
+  await clickButtonContains("Guardar resultado");
+  await waitForExpression(
+    `(JSON.parse(localStorage.getItem("porra-argos:results") || "{}")["10"]?.sevilla?.home ?? -1) === 2`,
+    "guardado del resultado de la jornada"
+  );
+  pass("la administradora guarda el resultado oficial");
+
+  const resultPreview = await evaluate(`document.body.textContent`);
+  assert(
+    resultPreview.includes("Ganador: Juanillo"),
+    "El panel no identifica a Juanillo como boleto perfecto"
+  );
+  pass("el panel detecta el boleto perfecto al puntuar");
+
+  await navigate("/clasificacion");
+  await waitForText("Clasificación");
+  await clickButtonContains("Jornada 10");
+  await waitForText("Rey de la Jornada 10");
+  const clasificacion = await evaluate(`document.body.textContent`);
+  assert(clasificacion.includes("Juanillo"), "La clasificación no muestra al ganador Juanillo");
+  pass("la clasificación muestra al ganador de la jornada");
+
+  await navigate("/pronosticos");
+  await waitForText("Resultado oficial");
+  const pronosticos = await evaluate(`document.body.textContent`);
+  assert(pronosticos.includes("Perfecto"), "Los boletos no muestran la insignia de perfecto");
+  assert(pronosticos.includes("Ganador"), "El resultado oficial no marca al ganador");
+  pass("los pronósticos muestran el resultado oficial y el boleto perfecto");
+
   assert(
     exceptions.length === 0,
     `La página lanzó excepciones:\n${exceptions.join("\n")}`

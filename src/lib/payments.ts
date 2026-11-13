@@ -1,4 +1,5 @@
 import { listUsers } from "./auth";
+import { paymentBlockCents } from "./config";
 import { members } from "./mock-data";
 import type { MemberPayment, PaymentNotice, SessionUser } from "./types";
 
@@ -23,9 +24,11 @@ export function paymentConcept(name: string) {
 }
 
 function seededRoster(): MemberPayment[] {
+  const blockCents = paymentBlockCents();
+
   return members.map((member) => ({
     ...member,
-    amountCents: PAYMENT_FEE_CENTS,
+    amountCents: blockCents,
   }));
 }
 
@@ -65,7 +68,7 @@ function memberFromUser(user: SessionUser, notice: PaymentNotice | null): Member
     name: user.name,
     initials: user.initials,
     status: "pending",
-    amountCents: PAYMENT_FEE_CENTS,
+    amountCents: paymentBlockCents(),
     concept: paymentConcept(user.name),
     requestedAt: notice?.active ? formatDay(notice.requestedAt) : undefined,
   };
@@ -120,9 +123,10 @@ export function getPaymentRoster(): MemberPayment[] {
 
 export function publishPaymentNotice() {
   const now = new Date().toISOString();
+  const blockCents = paymentBlockCents();
   const notice: PaymentNotice = {
     id: `notice-${Date.now()}`,
-    amountCents: PAYMENT_FEE_CENTS,
+    amountCents: blockCents,
     requestedAt: now,
     message: "El organizador ha solicitado una nueva cuota por Bizum.",
     active: true,
@@ -130,7 +134,7 @@ export function publishPaymentNotice() {
   const roster = getPaymentRoster().map((member) => ({
     ...member,
     status: "pending" as const,
-    amountCents: PAYMENT_FEE_CENTS,
+    amountCents: blockCents,
     paidAt: undefined,
     requestedAt: formatDay(now),
   }));

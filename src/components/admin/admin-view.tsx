@@ -8,8 +8,10 @@ import { currentRound } from "@/lib/mock-data";
 import { updateMemberPayment } from "@/lib/payments";
 import type { MemberPayment } from "@/lib/types";
 import { AdminSummary } from "./admin-summary";
+import { GameSettingsPanel } from "./game-settings-panel";
 import { PaymentNoticePanel } from "./payment-notice-panel";
 import { PaymentRoster } from "./payment-roster";
+import { ResultsPanel } from "./results-panel";
 import { RoundControlPanel } from "./round-control-panel";
 import { ThirdMatchPicker } from "./third-match-picker";
 
@@ -69,11 +71,19 @@ export function AdminView() {
       />
 
       <div className="mt-6">
+        <ResultsPanel />
+      </div>
+
+      <div className="mt-6">
         <PaymentNoticePanel notice={notice} onToast={showToast} />
       </div>
 
       <div className="mt-6">
         <RoundControlPanel />
+      </div>
+
+      <div className="mt-6">
+        <GameSettingsPanel />
       </div>
 
       <div className="mt-6">

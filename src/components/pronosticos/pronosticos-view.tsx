@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { useSession } from "@/hooks/use-session";
+import { useStandings } from "@/hooks/use-standings";
 import { useThirdMatch } from "@/hooks/use-third-match";
 import { currentRound } from "@/lib/mock-data";
 import { getTickets, TICKETS_EVENT } from "@/lib/shared-predictions";
@@ -50,6 +51,7 @@ function ScorePair({ ticket }: { ticket: PredictionTicket }) {
 export function PronosticosView() {
   const { session } = useSession();
   const thirdMatch = useThirdMatch();
+  const { roundData, winner } = useStandings();
   const [tickets, setTickets] = useState<PredictionTicket[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -68,6 +70,11 @@ export function PronosticosView() {
       window.removeEventListener("storage", sync);
     };
   }, []);
+
+  const scoreByUser = useMemo(
+    () => new Map((roundData?.scores ?? []).map((score) => [score.ticket.userId, score])),
+    [roundData]
+  );
 
   const sortedTickets = useMemo(
     () =>
@@ -164,6 +171,83 @@ export function PronosticosView() {
         </div>
       </section>
 
+      {roundData ? (
+        <section className="mt-4 overflow-hidden rounded-2xl border border-border-subtle bg-surface-card">
+          <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5">
+            <div className="flex items-center gap-1.5">
+              <Icon className="text-[15px] text-status-paid" filled name="task_alt" />
+              <p className="font-label-badge text-[9px] uppercase tracking-[0.1em] text-text-secondary">
+                Resultado oficial · Jornada {roundData.round}
+              </p>
+            </div>
+            {winner ? (
+              <span className="flex items-center gap-1 rounded-full border border-golden-ball/30 bg-golden-ball-subtle px-2 py-0.5 font-label-badge text-[8px] uppercase tracking-[0.08em] text-golden-ball">
+                <Icon className="text-[12px]" filled name="emoji_events" />
+                Ganador
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 rounded-full border border-status-pending/25 bg-status-pending/10 px-2 py-0.5 font-label-badge text-[8px] uppercase tracking-[0.08em] text-status-pending">
+                <Icon className="text-[12px]" name="savings" />
+                Bote acumulado
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 p-4">
+            <div className="rounded-lg border border-border-subtle bg-surface-base px-2 py-2 text-center">
+              <p className="font-label-badge text-[8px] uppercase tracking-[0.08em] text-text-tertiary">
+                Sevilla
+              </p>
+              <p className="font-headline-sm text-headline-sm tabular-nums text-text-primary">
+                {roundData.result.sevilla
+                  ? `${roundData.result.sevilla.home} - ${roundData.result.sevilla.away}`
+                  : "—"}
+              </p>
+            </div>
+            <div className="rounded-lg border border-border-subtle bg-surface-base px-2 py-2 text-center">
+              <p className="font-label-badge text-[8px] uppercase tracking-[0.08em] text-text-tertiary">
+                Betis
+              </p>
+              <p className="font-headline-sm text-headline-sm tabular-nums text-text-primary">
+                {roundData.result.betis
+                  ? `${roundData.result.betis.home} - ${roundData.result.betis.away}`
+                  : "—"}
+              </p>
+            </div>
+            <div className="rounded-lg border border-primary/20 bg-primary/10 px-2 py-2 text-center">
+              <p className="font-label-badge text-[8px] uppercase tracking-[0.08em] text-text-tertiary">
+                1X2
+              </p>
+              <p className="font-headline-sm text-headline-sm text-primary">
+                {roundData.result.thirdPick ?? "—"}
+              </p>
+            </div>
+          </div>
+
+          <div className="px-4 pb-4">
+            {winner ? (
+              <div className="flex items-start gap-2 rounded-lg border border-golden-ball/20 bg-golden-ball-subtle px-3 py-2">
+                <Icon className="mt-0.5 text-[15px] text-golden-ball" filled name="crown" />
+                <p className="font-body-sm text-[11px] text-on-surface-variant">
+                  <span className="font-label-md text-label-md text-golden-ball">
+                    {winner.name}
+                  </span>{" "}
+                  firma el boleto perfecto con {winner.points} pts y se lleva el bote.
+                </p>
+              </div>
+            ) : (
+              <div className="flex items-start gap-2 rounded-lg border border-border-subtle bg-surface-base px-3 py-2">
+                <Icon className="mt-0.5 text-[15px] text-text-tertiary" name="info" />
+                <p className="font-body-sm text-[11px] text-text-secondary">
+                  Nadie acertó los dos marcadores y el 1X2. El bote se acumula para la próxima
+                  jornada.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      ) : null}
+
       <div className="mt-4">
         {ready && !myTicket ? (
           <div className="flex items-center gap-3 rounded-xl border border-status-pending/20 bg-status-pending/5 px-3 py-2.5">
@@ -197,6 +281,7 @@ export function PronosticosView() {
         <ul className="space-y-2">
           {sortedTickets.map((ticket) => {
             const isMe = ticket.userId === session?.id;
+            const score = scoreByUser.get(ticket.userId);
 
             return (
               <li
@@ -228,11 +313,39 @@ export function PronosticosView() {
                       {ticket.joker ? (
                         <Icon className="text-[13px] text-golden-ball" filled name="stars" />
                       ) : null}
+                      {score?.perfect ? (
+                        <span className="flex items-center gap-0.5 rounded-full border border-golden-ball/30 bg-golden-ball-subtle px-1.5 py-0.5 font-label-badge text-[8px] uppercase tracking-[0.06em] text-golden-ball">
+                          <Icon className="text-[11px]" filled name="emoji_events" />
+                          Perfecto
+                        </span>
+                      ) : null}
                     </div>
                     <p className="font-body-sm text-[10px] text-text-tertiary">
                       {formatSubmittedAt(ticket.submittedAt)}
                     </p>
                   </div>
+                  {score ? (
+                    <div
+                      className={cn(
+                        "shrink-0 rounded-lg border px-2.5 py-1 text-center",
+                        score.perfect
+                          ? "border-golden-ball/30 bg-golden-ball-subtle"
+                          : "border-border-subtle bg-surface-base"
+                      )}
+                    >
+                      <p
+                        className={cn(
+                          "font-headline-sm text-headline-sm leading-none tabular-nums",
+                          score.perfect ? "text-golden-ball" : "text-text-primary"
+                        )}
+                      >
+                        {score.points}
+                      </p>
+                      <p className="mt-0.5 font-label-badge text-[7px] uppercase tracking-[0.08em] text-text-tertiary">
+                        pts
+                      </p>
+                    </div>
+                  ) : null}
                   <div className="shrink-0 rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1 text-center">
                     <p className="font-headline-sm text-headline-sm leading-none text-primary">
                       {ticket.thirdPick}

@@ -1,22 +1,13 @@
 "use client";
 
 import { Icon } from "@/components/icon";
-import { usePayments } from "@/hooks/use-payments";
-import { PAYMENT_FEE_CENTS } from "@/lib/payments";
+import { useStandings } from "@/hooks/use-standings";
 import { formatEuro } from "@/lib/utils";
 
 export function BoteSummary() {
-  const { roster } = usePayments();
-  const participants = roster.length;
-  const paidMembers = roster.filter((member) => member.status === "paid").length;
-  const feeCents = roster[0]?.amountCents ?? PAYMENT_FEE_CENTS;
-  const totalCents = participants * feeCents;
-  const collectedCents = roster
-    .filter((member) => member.status === "paid")
-    .reduce((sum, member) => sum + member.amountCents, 0);
-  const pendingCents = totalCents - collectedCents;
-  const paidPercent = totalCents === 0 ? 0 : Math.round((collectedCents / totalCents) * 100);
-  const pendingMembers = participants - paidMembers;
+  const { pot } = useStandings();
+  const paidPercent =
+    pot.totalCents === 0 ? 0 : Math.round((pot.collectedCents / pot.totalCents) * 100);
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-golden-ball/20 bg-surface-card p-5">
@@ -26,7 +17,7 @@ export function BoteSummary() {
           <div className="flex items-center gap-1.5">
             <Icon className="text-[16px] text-golden-ball" filled name="account_balance_wallet" />
             <span className="font-label-badge text-[9px] uppercase tracking-[0.14em] text-text-secondary">
-              Bote actual
+              Bote en juego
             </span>
           </div>
           <span className="flex items-center gap-1.5 rounded-full border border-status-paid/20 bg-status-paid/10 px-2.5 py-1">
@@ -40,19 +31,28 @@ export function BoteSummary() {
         <div className="mt-3 flex items-end justify-between gap-3">
           <div>
             <p className="font-display text-display tabular-nums text-text-primary">
-              {formatEuro(totalCents)}
+              {formatEuro(pot.prizeCents)}
             </p>
             <p className="mt-1 font-body-sm text-body-sm text-text-secondary">
-              {participants} jugadores · cuota no anual de {formatEuro(feeCents)}
+              {pot.participants} jugadores · {formatEuro(pot.feePerRoundCents)} por jornada
             </p>
           </div>
           <div className="pb-1 text-right">
             <p className="font-headline-sm text-headline-sm tabular-nums text-golden-ball">
-              {formatEuro(collectedCents)}
+              {formatEuro(pot.collectedCents)}
             </p>
             <p className="font-body-sm text-[10px] text-text-tertiary">cobrado</p>
           </div>
         </div>
+
+        {pot.carryOverCents > 0 ? (
+          <div className="mt-3 flex items-center gap-1.5 rounded-lg border border-golden-ball/20 bg-golden-ball-subtle px-3 py-2">
+            <Icon className="text-[15px] text-golden-ball" filled name="savings" />
+            <p className="font-body-sm text-[11px] text-on-surface-variant">
+              Incluye {formatEuro(pot.carryOverCents)} acumulados de jornadas sin ganador.
+            </p>
+          </div>
+        ) : null}
 
         <div className="mt-4">
           <div className="h-2 overflow-hidden rounded-full bg-surface-elevated">
@@ -63,10 +63,10 @@ export function BoteSummary() {
           </div>
           <div className="mt-2 flex items-center justify-between">
             <p className="font-body-sm text-[11px] text-text-tertiary">
-              {paidMembers} de {participants} cuotas cobradas
+              {pot.paidMembers} de {pot.participants} cuotas cobradas
             </p>
             <p className="font-label-badge text-[9px] uppercase tracking-[0.08em] text-status-pending">
-              {pendingMembers} pendientes
+              {pot.pendingMembers} pendientes
             </p>
           </div>
         </div>
@@ -77,7 +77,7 @@ export function BoteSummary() {
               Cobrado
             </p>
             <p className="mt-0.5 font-label-lg text-label-lg tabular-nums text-status-paid">
-              {formatEuro(collectedCents)}
+              {formatEuro(pot.collectedCents)}
             </p>
           </div>
           <div className="rounded-lg border border-border-subtle bg-surface-base/60 px-3 py-2">
@@ -85,7 +85,7 @@ export function BoteSummary() {
               Pendiente
             </p>
             <p className="mt-0.5 font-label-lg text-label-lg tabular-nums text-status-pending">
-              {formatEuro(pendingCents)}
+              {formatEuro(pot.pendingCents)}
             </p>
           </div>
         </div>

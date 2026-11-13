@@ -1,7 +1,33 @@
 import { Icon } from "@/components/icon";
-import { medals } from "@/lib/mock-data";
+import type { Medal } from "@/lib/types";
 
-export function MedalsGrid() {
+export function MedalsGrid({ medals }: { medals: Medal[] }) {
+  if (!medals.length) {
+    return (
+      <section>
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h3 className="font-headline-sm text-headline-sm text-text-primary">Cuadro de honor</h3>
+            <p className="mt-0.5 font-body-sm text-body-sm text-text-secondary">
+              Se actualiza tras cada jornada
+            </p>
+          </div>
+          <Icon className="mb-1 text-[18px] text-text-tertiary" name="military_tech" />
+        </div>
+
+        <div className="mt-3 rounded-xl border border-dashed border-border-subtle bg-surface-card px-4 py-6 text-center">
+          <Icon className="text-[22px] text-text-tertiary" name="military_tech" />
+          <p className="mt-2 font-label-md text-label-md text-text-secondary">
+            Todavía no hay medallas
+          </p>
+          <p className="mt-0.5 font-body-sm text-[11px] text-text-tertiary">
+            Aparecerán cuando se puntúe la primera jornada.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section>
       <div className="flex items-end justify-between gap-3">

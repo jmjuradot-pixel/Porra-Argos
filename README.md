@@ -55,6 +55,10 @@ El test abre Chrome en modo headless y comprueba los flujos críticos:
 - Bloqueo de edición tras enviar.
 - Resumen de pronósticos.
 - Acceso al panel de administración.
+- Guardado del resultado oficial por parte del admin.
+- Detección del boleto perfecto y del ganador.
+- Clasificación con el ganador de la jornada.
+- Resultado oficial y puntos en los pronósticos.
 
 En una terminal:
 
@@ -81,6 +85,19 @@ También se puede cambiar la URL del servidor:
 $env:SMOKE_BASE_URL="http://localhost:3000"
 npm run smoke
 ```
+
+## Reglas y puntuación
+
+- Cada jornada se pronostican los marcadores de Sevilla y Betis más un tercer partido en 1X2.
+- Puntos: marcador exacto 3, signo acertado 1, tercer partido 1.
+- La Bola de Oro duplica los puntos del partido elegido esa jornada.
+- Gana la jornada el boleto perfecto: Sevilla exacto + Betis exacto + 1X2 acertado.
+- Desempate: más exactos, después más signos y por último el tercer partido.
+- Cuota de 2 € por jornada (configurable) en bloques de 10 € que cubren 5 jornadas.
+- Si nadie acierta el boleto perfecto, el bote se acumula para la jornada siguiente.
+
+El organizador introduce los resultados desde **Admin → Resultados** y ajusta la cuota y el bloque
+de pago desde **Admin → Ajustes de la porra**.
 
 ## Variables de entorno
 
@@ -117,9 +134,9 @@ scripts/
 
 ## Estado del proyecto
 
-Esta versión es un MVP local-first. Los usuarios, boletos, pagos, avisos y el estado de la jornada viven en `localStorage`, por lo que cada navegador mantiene su propia copia.
+Esta versión es un MVP local-first. Los usuarios, boletos, pagos, avisos, resultados y el estado de la jornada viven en `localStorage`, por lo que cada navegador mantiene su propia copia.
 
-La migración a Supabase/PostgreSQL y el motor de resultados están planificados en `ROADMAP.md`.
+El motor de resultados, la puntuación, las clasificaciones y el bote ya son reales y se calculan desde los datos locales. La migración a Supabase/PostgreSQL está planificada en `ROADMAP.md`.
 
 ## Calendario
 

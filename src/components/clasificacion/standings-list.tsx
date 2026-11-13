@@ -60,6 +60,7 @@ export function StandingsList({ standings, showStats }: { standings: Standing[];
               </div>
               <p className="font-body-sm text-[11px] text-text-tertiary">
                 {player.exact} exactos · {player.sign} signos
+                {player.third ? ` · ${player.third} 1X2` : ""}
               </p>
             </div>
 

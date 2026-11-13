@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { Toast } from "@/components/toast";
 import { useSession } from "@/hooks/use-session";
-import { pot } from "@/lib/mock-data";
+import { organizer } from "@/lib/mock-data";
 import { paymentConcept } from "@/lib/payments";
 
 async function copyToClipboard(value: string) {
@@ -27,7 +27,7 @@ async function copyToClipboard(value: string) {
 export function PaymentDetails() {
   const [toast, setToast] = useState<string | null>(null);
   const { session } = useSession();
-  const concept = session ? paymentConcept(session.name) : pot.concept;
+  const concept = session ? paymentConcept(session.name) : "PORRA-ARGOS-TUNOMBRE";
 
   const handleCopy = async (value: string, label: string) => {
     const copied = await copyToClipboard(value);
@@ -45,7 +45,7 @@ export function PaymentDetails() {
       <div className="mt-3 overflow-hidden rounded-xl border border-border-subtle bg-surface-card">
         <button
           className="flex w-full items-center gap-3 border-b border-border-subtle px-4 py-3 text-left"
-          onClick={() => handleCopy(pot.ownerPhone, "Teléfono")}
+          onClick={() => handleCopy(organizer.phone, "Teléfono")}
           type="button"
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -55,7 +55,7 @@ export function PaymentDetails() {
             <p className="font-label-badge text-[8px] uppercase tracking-[0.1em] text-text-tertiary">
               Bizum al organizador
             </p>
-            <p className="truncate font-label-lg text-label-lg tabular-nums text-text-primary">{pot.ownerPhone}</p>
+            <p className="truncate font-label-lg text-label-lg tabular-nums text-text-primary">{organizer.phone}</p>
           </div>
           <Icon className="text-[17px] text-text-tertiary" name="content_copy" />
         </button>

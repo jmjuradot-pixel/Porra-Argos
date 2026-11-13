@@ -20,7 +20,7 @@ import { ThirdMatchCard } from "./third-match-card";
 
 type Scores = Record<string, { home: number; away: number }>;
 
-const STORAGE_PREFIX = "porra-argos:jornada-10";
+const STORAGE_PREFIX = `porra-argos:jornada-${currentRound.number}`;
 
 function sanitizeScores(scores: Scores): Scores {
   return Object.fromEntries(

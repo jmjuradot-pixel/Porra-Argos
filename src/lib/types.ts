@@ -24,6 +24,31 @@ export type PredictionTicket = {
   submittedAt: string;
 };
 
+export type RoundResult = {
+  roundNumber: number;
+  sevilla: { home: number; away: number } | null;
+  betis: { home: number; away: number } | null;
+  thirdMatchId: string;
+  thirdPick: ThirdPick | null;
+  updatedAt: string | null;
+};
+
+export type RoundWinner = {
+  userId: string;
+  name: string;
+  initials: string;
+  points: number;
+  exact: number;
+  sign: number;
+  third: number;
+  isMe?: boolean;
+};
+
+export type PorraConfig = {
+  feePerRoundCents: number;
+  roundsPerPayment: number;
+};
+
 export type ExtraMatch = {
   id: string;
   competition: string;
@@ -98,11 +123,13 @@ export type Round = {
 
 export type Standing = {
   position: number;
+  userId?: string;
   name: string;
   initials: string;
   points: number;
   exact: number;
   sign: number;
+  third?: number;
   movement: number;
   jokerUsed: boolean;
   isMe?: boolean;

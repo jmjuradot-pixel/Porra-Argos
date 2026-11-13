@@ -1,4 +1,4 @@
-import { getDefaultThirdMatch } from "./fixtures";
+import { getActiveRoundNumber, getDefaultThirdMatch } from "./fixtures";
 import { extraMatches } from "./mock-data";
 import type { ExtraMatch, PredictionTicket, ThirdPick } from "./types";
 import { clampScore } from "./utils";
@@ -6,8 +6,15 @@ import { clampScore } from "./utils";
 export const TICKETS_EVENT = "porra-argos:tickets-change";
 export const THIRD_MATCH_EVENT = "porra-argos:third-match-change";
 
-const TICKETS_KEY = "porra-argos:tickets:jornada-10";
-const THIRD_MATCH_KEY = "porra-argos:third-match-jornada-10";
+export function ticketsKey(round: number) {
+  return `porra-argos:tickets:jornada-${round}`;
+}
+
+export function thirdMatchKey(round: number) {
+  return `porra-argos:third-match-jornada-${round}`;
+}
+
+const defaultThirdMatchId = getDefaultThirdMatch().id;
 
 type TicketScores = PredictionTicket["scores"];
 
@@ -18,7 +25,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Juanillo",
     initials: "JU",
     scores: { "sevilla": { home: 2, away: 1 }, "betis": { home: 1, away: 1 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "1",
     joker: null,
     submittedAt: "2026-10-22T09:14:00.000Z",
@@ -29,7 +36,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Curro",
     initials: "CU",
     scores: { "sevilla": { home: 1, away: 0 }, "betis": { home: 2, away: 1 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "X",
     joker: "sevilla",
     submittedAt: "2026-10-22T10:02:00.000Z",
@@ -40,7 +47,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Bea",
     initials: "BE",
     scores: { "sevilla": { home: 3, away: 1 }, "betis": { home: 0, away: 0 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "2",
     joker: "betis",
     submittedAt: "2026-10-22T11:26:00.000Z",
@@ -51,7 +58,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Nano",
     initials: "NA",
     scores: { "sevilla": { home: 2, away: 0 }, "betis": { home: 1, away: 0 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "1",
     joker: null,
     submittedAt: "2026-10-22T12:08:00.000Z",
@@ -62,7 +69,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Diego",
     initials: "DI",
     scores: { "sevilla": { home: 1, away: 1 }, "betis": { home: 2, away: 2 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "X",
     joker: "betis",
     submittedAt: "2026-10-22T13:41:00.000Z",
@@ -73,7 +80,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Alba",
     initials: "AL",
     scores: { "sevilla": { home: 0, away: 0 }, "betis": { home: 1, away: 1 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "2",
     joker: null,
     submittedAt: "2026-10-22T15:19:00.000Z",
@@ -84,7 +91,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Rafa",
     initials: "RA",
     scores: { "sevilla": { home: 3, away: 0 }, "betis": { home: 2, away: 1 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "1",
     joker: "sevilla",
     submittedAt: "2026-10-22T16:55:00.000Z",
@@ -95,7 +102,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Paco",
     initials: "PA",
     scores: { "sevilla": { home: 2, away: 2 }, "betis": { home: 1, away: 2 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "2",
     joker: null,
     submittedAt: "2026-10-22T18:20:00.000Z",
@@ -106,7 +113,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Lucía",
     initials: "LU",
     scores: { "sevilla": { home: 1, away: 2 }, "betis": { home: 0, away: 1 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "X",
     joker: null,
     submittedAt: "2026-10-22T19:04:00.000Z",
@@ -117,7 +124,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Manu",
     initials: "MN",
     scores: { "sevilla": { home: 0, away: 1 }, "betis": { home: 2, away: 0 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "1",
     joker: "betis",
     submittedAt: "2026-10-22T20:17:00.000Z",
@@ -128,7 +135,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Sofi",
     initials: "SO",
     scores: { "sevilla": { home: 3, away: 2 }, "betis": { home: 1, away: 0 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "2",
     joker: null,
     submittedAt: "2026-10-23T07:33:00.000Z",
@@ -139,7 +146,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Guille",
     initials: "GU",
     scores: { "sevilla": { home: 2, away: 1 }, "betis": { home: 1, away: 2 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "X",
     joker: null,
     submittedAt: "2026-10-23T08:12:00.000Z",
@@ -150,7 +157,7 @@ const seededTickets: PredictionTicket[] = [
     userName: "Tere",
     initials: "TE",
     scores: { "sevilla": { home: 1, away: 0 }, "betis": { home: 1, away: 1 } },
-    thirdMatchId: extraMatches[0].id,
+    thirdMatchId: defaultThirdMatchId,
     thirdPick: "2",
     joker: "sevilla",
     submittedAt: "2026-10-23T09:46:00.000Z",
@@ -184,29 +191,33 @@ function isTicket(value: unknown): value is PredictionTicket {
   );
 }
 
-export function ensureSeedTickets() {
+export function ensureSeedTickets(round = getActiveRoundNumber()) {
   if (typeof window === "undefined") {
     return;
   }
 
-  if (window.localStorage.getItem(TICKETS_KEY) === null) {
-    window.localStorage.setItem(TICKETS_KEY, JSON.stringify(seededTickets));
+  if (window.localStorage.getItem(ticketsKey(round)) === null && round === getActiveRoundNumber()) {
+    window.localStorage.setItem(ticketsKey(round), JSON.stringify(seededTickets));
   }
 }
 
-export function getTickets() {
+export function getTicketsForRound(round: number): PredictionTicket[] {
   if (typeof window === "undefined") {
     return [];
   }
 
-  ensureSeedTickets();
+  ensureSeedTickets(round);
 
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(TICKETS_KEY) ?? "[]");
+    const parsed = JSON.parse(window.localStorage.getItem(ticketsKey(round)) ?? "[]");
     return Array.isArray(parsed) ? parsed.filter(isTicket).map(normalizeTicket) : [];
   } catch {
     return [];
   }
+}
+
+export function getTickets() {
+  return getTicketsForRound(getActiveRoundNumber());
 }
 
 function sameScore(
@@ -252,7 +263,7 @@ export function saveTicket(input: PredictionTicket) {
   }
 
   const tickets = getTickets().filter((item) => item.userId !== ticket.userId);
-  window.localStorage.setItem(TICKETS_KEY, JSON.stringify([...tickets, ticket]));
+  window.localStorage.setItem(ticketsKey(getActiveRoundNumber()), JSON.stringify([...tickets, ticket]));
   window.dispatchEvent(new Event(TICKETS_EVENT));
   return { ticket } as const;
 }
@@ -262,7 +273,7 @@ export function getSelectedThirdMatch(): ExtraMatch {
     return getDefaultThirdMatch();
   }
 
-  const selectedId = window.localStorage.getItem(THIRD_MATCH_KEY);
+  const selectedId = window.localStorage.getItem(thirdMatchKey(getActiveRoundNumber()));
   return extraMatches.find((match) => match.id === selectedId) ?? getDefaultThirdMatch();
 }
 
@@ -273,6 +284,6 @@ export function setSelectedThirdMatch(matchId: string) {
     return;
   }
 
-  window.localStorage.setItem(THIRD_MATCH_KEY, match.id);
+  window.localStorage.setItem(thirdMatchKey(getActiveRoundNumber()), match.id);
   window.dispatchEvent(new Event(THIRD_MATCH_EVENT));
 }

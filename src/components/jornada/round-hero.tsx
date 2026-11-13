@@ -1,5 +1,8 @@
+"use client";
+
 import { Icon } from "@/components/icon";
-import { currentRound, pot } from "@/lib/mock-data";
+import { useStandings } from "@/hooks/use-standings";
+import { currentRound } from "@/lib/mock-data";
 import { formatEuro } from "@/lib/utils";
 
 export function RoundHero({
@@ -11,7 +14,7 @@ export function RoundHero({
   open: boolean;
   lockLabel: string;
 }) {
-  const prizeCents = Math.round(pot.totalCents * 0.6);
+  const { pot } = useStandings();
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface-card">
@@ -63,10 +66,10 @@ export function RoundHero({
           <div className="rounded-xl border border-golden-ball/15 bg-surface-base/60 p-3">
             <div className="flex items-center gap-1.5 text-text-secondary">
               <Icon className="text-[15px] text-golden-ball" filled name="monetization_on" />
-              <span className="font-label-badge text-[9px] uppercase tracking-[0.1em]">Bote actual</span>
+              <span className="font-label-badge text-[9px] uppercase tracking-[0.1em]">Bote en juego</span>
             </div>
             <p className="mt-1.5 font-headline-md text-headline-md tabular-nums text-golden-ball">
-              {formatEuro(pot.totalCents)}
+              {formatEuro(pot.prizeCents)}
             </p>
           </div>
 
@@ -92,12 +95,28 @@ export function RoundHero({
         <div className="mt-2 flex items-center justify-between rounded-lg border border-border-subtle bg-surface-base/40 px-3 py-2">
           <div className="flex items-center gap-1.5">
             <Icon className="text-[14px] text-golden-ball" name="emoji_events" />
-            <span className="font-body-sm text-body-sm text-text-secondary">Premio estimado J{currentRound.number}</span>
+            <span className="font-body-sm text-body-sm text-text-secondary">
+              Cuota J{currentRound.number}
+            </span>
           </div>
           <span className="font-label-lg text-label-lg tabular-nums text-text-primary">
-            {formatEuro(prizeCents)}
+            {formatEuro(pot.feePerRoundCents)}
           </span>
         </div>
+
+        {pot.carryOverCents > 0 ? (
+          <div className="mt-2 flex items-center justify-between rounded-lg border border-golden-ball/20 bg-golden-ball-subtle px-3 py-2">
+            <div className="flex items-center gap-1.5">
+              <Icon className="text-[14px] text-golden-ball" filled name="savings" />
+              <span className="font-body-sm text-body-sm text-on-surface-variant">
+                Acumulado de jornadas anteriores
+              </span>
+            </div>
+            <span className="font-label-lg text-label-lg tabular-nums text-golden-ball">
+              {formatEuro(pot.carryOverCents)}
+            </span>
+          </div>
+        ) : null}
       </div>
     </section>
   );

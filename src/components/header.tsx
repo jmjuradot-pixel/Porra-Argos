@@ -3,10 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "@/hooks/use-session";
+import { useStandings } from "@/hooks/use-standings";
+import { formatEuro } from "@/lib/utils";
 import { Icon } from "./icon";
 
 export function Header({ subtitle }: { subtitle: string }) {
   const { session } = useSession();
+  const { pot } = useStandings();
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border-subtle bg-surface-base/85 pt-safe backdrop-blur-xl">
@@ -26,7 +29,9 @@ export function Header({ subtitle }: { subtitle: string }) {
         <div className="flex items-center gap-2">
           <div className="flex h-8 items-center gap-1.5 rounded-full border border-golden-ball/20 bg-golden-ball-subtle px-3">
             <Icon className="text-[16px] text-golden-ball" filled name="monetization_on" />
-            <span className="font-label-lg text-label-lg tabular-nums text-golden-ball">140€</span>
+            <span className="font-label-lg text-label-lg tabular-nums text-golden-ball">
+              {formatEuro(pot.prizeCents)}
+            </span>
           </div>
           <Link
             aria-label={`Perfil de ${session?.name ?? "usuario"}`}

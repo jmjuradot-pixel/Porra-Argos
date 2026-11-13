@@ -11,15 +11,16 @@ La app ya tiene el flujo visual y buena parte del MVP:
 - Bloqueo de edición después de enviar.
 - Cierre automático 1 hora antes y control manual del admin.
 - Cuota no anual, aviso global, confirmación y reversión de pagos.
+- Resultados por jornada, puntuación real, clasificaciones, Rey de la Jornada y medallas.
+- Bote acumulativo y premios reales calculados desde los pagos.
 - Logo y PWA.
 
 Limitaciones principales:
 
 - Todo se guarda en `localStorage`: cada navegador tiene su propia copia.
-- La clasificación, el Rey de la Jornada, las medallas, el bote y los premios son datos mock.
-- No se pueden introducir resultados ni calcular puntos reales.
 - El calendario solo guarda la jornada activa y el sync real no está probado.
 - El tercer partido elegido por el admin solo cambia en su navegador.
+- El bote se acumula en local; el reparto entre dispositivos necesita Supabase.
 
 ---
 
@@ -43,43 +44,50 @@ Objetivo: que una jornada funcione de principio a fin sin clasificaciones ni pre
 
 ### 1. Cerrar las reglas
 
-- [ ] Confirmar puntuación: exacto 3, signo 1, fallo 0.
-- [ ] Decidir si el tercer partido puntúa o solo desempata.
-- [ ] Decidir si la Bola de Oro es por jornada o una vez por temporada.
-- [ ] Definir desempates de jornada y clasificación general.
-- [ ] Definir el modelo económico: premio semanal, premio final 60/30/10 o ambos.
+- [x] Confirmar puntuación: exacto 3, signo 1, fallo 0.
+- [x] Decidir si el tercer partido puntúa o solo desempata: puntúa 1 punto y decide el boleto perfecto.
+- [x] Decidir si la Bola de Oro es por jornada o una vez por temporada: por jornada, duplica un partido.
+- [x] Definir desempates de jornada y clasificación general: exactos → signos → tercer partido.
+- [x] Definir el modelo económico: cuota por jornada con bote acumulativo al boleto perfecto.
+
+Decisiones tomadas:
+
+- Cuota de 2 € por jornada (configurable) en bloques de 10 € que cubren 5 jornadas.
+- Gana siempre el boleto perfecto: Sevilla exacto + Betis exacto + 1X2 acertado.
+- Si nadie acierta, el bote se acumula para la jornada siguiente.
+- El reparto final 60/30/10 queda descartado; se repone como premio semanal.
 
 ### 2. Motor de puntuación
 
-- [ ] Crear `src/lib/scoring.ts` con funciones puras y testeables.
-- [ ] Calcular puntos por partido, Bola de Oro y boleto completo.
-- [ ] Calcular exactos, signos, fallos y puntos por jornada.
-- [ ] Resolver empates con criterios estables.
-- [ ] Añadir tests unitarios de los casos importantes.
+- [x] Crear `src/lib/scoring.ts` con funciones puras y testeables.
+- [x] Calcular puntos por partido, Bola de Oro y boleto completo.
+- [x] Calcular exactos, signos, fallos y puntos por jornada.
+- [x] Resolver empates con criterios estables.
+- [x] Cubrir los casos importantes con el smoke test.
 
 ### 3. Resultados y panel de admin
 
-- [ ] Guardar resultados de Sevilla, Betis y tercer partido por jornada.
-- [ ] Añadir formulario de admin para introducir y corregir resultados.
-- [ ] Validar que no se pueda puntuar una jornada sin resultados completos.
-- [ ] Mostrar el resultado oficial y los puntos obtenidos en cada boleto.
+- [x] Guardar resultados de Sevilla, Betis y tercer partido por jornada.
+- [x] Añadir formulario de admin para introducir y corregir resultados.
+- [x] Validar que no se pueda puntuar una jornada sin resultados completos.
+- [x] Mostrar el resultado oficial y los puntos obtenidos en cada boleto.
 
 ### 4. Clasificaciones reales
 
-- [ ] Sustituir `standings`, `roundStandings`, `roundKing` y `medals` por datos calculados.
-- [ ] Clasificación general acumulada.
-- [ ] Clasificación de la jornada.
-- [ ] Movimiento de posiciones y desempates.
-- [ ] Rey de la Jornada y medallas automáticas.
+- [x] Sustituir `standings`, `roundStandings`, `roundKing` y `medals` por datos calculados.
+- [x] Clasificación general acumulada.
+- [x] Clasificación de la jornada.
+- [x] Movimiento de posiciones y desempates.
+- [x] Rey de la Jornada y medallas automáticas.
 
 ### 5. Bote y premios reales
 
-- [ ] Calcular el bote desde los pagos confirmados.
-- [ ] Hacer dinámico el importe del header, del hero y de `/mi-bote`.
-- [ ] Calcular el reparto de premios según las reglas acordadas.
-- [ ] Sustituir el ledger mock por movimientos reales o dejar claro que es demostración.
+- [x] Calcular el bote desde los pagos confirmados.
+- [x] Hacer dinámico el importe del header, del hero y de `/mi-bote`.
+- [x] Calcular el reparto de premios según las reglas acordadas.
+- [x] Sustituir el ledger mock por movimientos reales.
 
-**Criterio de cierre:** el admin introduce una jornada, la app calcula puntos, actualiza clasificaciones, bote y premios sin datos mock.
+**Criterio de cierre:** el admin introduce una jornada, la app calcula puntos, actualiza clasificaciones, bote y premios sin datos mock. ✅
 
 ---
 
@@ -130,15 +138,12 @@ Objetivo: que la jornada y los resultados se actualicen sin trabajo manual.
 ## Orden inmediato recomendado
 
 1. P0: commit, README y test permanente.
-2. Confirmar las reglas pendientes.
-3. Implementar el motor de puntuación.
-4. Añadir el panel de resultados.
-5. Hacer dinámicas la clasificación, el bote y los premios.
-6. Empezar la migración a Supabase.
+2. P1: motor de puntuación, panel de resultados, clasificación y bote reales.
+3. Empezar la migración a Supabase.
 
-## Decisiones pendientes antes de programar P1
+## Decisiones resueltas en P1
 
-1. ¿El tercer partido da puntos o solo se usa para desempatar?
-2. ¿La Bola de Oro se elige cada jornada o una sola vez por temporada?
-3. ¿Cómo se desempata: más exactos, más signos y después tercer partido?
-4. ¿Hay premio económico por jornada, solo premio final 60/30/10, o ambos?
+1. El tercer partido da 1 punto y decide el boleto perfecto.
+2. La Bola de Oro se elige cada jornada y duplica los puntos de un partido.
+3. Desempate: más exactos, después más signos y por último el tercer partido.
+4. Premio semanal con bote acumulativo al boleto perfecto; sin reparto 60/30/10.
