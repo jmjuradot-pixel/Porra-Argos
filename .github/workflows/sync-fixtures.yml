@@ -1,0 +1,43 @@
+name: Sync LaLiga fixtures
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-fixtures
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sync fixtures
+        env:
+          FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+          FOOTBALL_DATA_SEASON: ${{ vars.FOOTBALL_DATA_SEASON }}
+        run: node scripts/sync-fixtures.mjs
+
+      - name: Commit changes
+        run: |
+          if git diff --quiet -- src/data/fixtures.json; then
+            echo "Sin cambios en fixtures."
+            exit 0
+          fi
+          git config user.name "porra-argos-bot"
+          git config user.email "porra-argos-bot@users.noreply.github.com"
+          git add src/data/fixtures.json
+          git commit -m "chore: sync LaLiga fixtures"
+          git push

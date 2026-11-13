@@ -1,0 +1,245 @@
+import fixturesJson from "@/data/fixtures.json";
+import overridesJson from "@/data/third-match-overrides.json";
+import { getTeamStyle } from "./team-styles";
+import type {
+  ExtraMatch,
+  Fixture,
+  FixtureTeam,
+  FixturesData,
+  Match,
+  MatchStatus,
+  Round,
+  Team,
+} from "./types";
+
+const data = fixturesJson as FixturesData;
+const overrides = overridesJson as Record<string, string>;
+
+const MAIN_TLAS = new Set(["SEV", "BET"]);
+const THIRD_MATCH_PRIORITY = [
+  "RMA",
+  "BAR",
+  "ATM",
+  "ATH",
+  "RSO",
+  "VIL",
+  "VAL",
+  "CEL",
+  "ESP",
+  "GET",
+  "OSA",
+  "RAC",
+  "DEP",
+  "ELC",
+  "ALA",
+  "LEV",
+  "MCF",
+  "MLL",
+  "GIR",
+];
+
+export const MAIN_SCORE_KEYS = {
+  sevilla: "sevilla",
+  betis: "betis",
+} as const;
+
+const fallbackThirdMatch: ExtraMatch = {
+  id: "pending-third-match",
+  competition: data.competition.name,
+  home: {
+    name: "Por confirmar",
+    short: "Por confirmar",
+    badgeLabel: "TBD",
+    badgeClass: "bg-surface-bright",
+  },
+  away: {
+    name: "Por confirmar",
+    short: "Por confirmar",
+    badgeLabel: "TBD",
+    badgeClass: "bg-surface-bright",
+  },
+  kickoffLabel: "Pendiente",
+  stadium: "Pendiente",
+};
+
+function toTeam(team: FixtureTeam): Team {
+  const badgeLabel = (team.tla || team.shortName.slice(0, 3)).toUpperCase();
+
+  return {
+    name: team.name,
+    short: team.shortName || team.name,
+    badgeLabel,
+    badgeClass: getTeamStyle(badgeLabel),
+  };
+}
+
+function formatKickoff(value: string) {
+  return new Intl.DateTimeFormat("es-ES", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Europe/Madrid",
+  })
+    .format(new Date(value))
+    .replace(/,/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/^./, (letter) => letter.toUpperCase());
+}
+
+function toMatchStatus(status: string): MatchStatus {
+  if (status === "IN_PLAY" || status === "PAUSED") {
+    return "live";
+  }
+
+  if (status === "FINISHED" || status === "AWARDED") {
+    return "finished";
+  }
+
+  if (status === "POSTPONED" || status === "SUSPENDED" || status === "CANCELED") {
+    return "closed";
+  }
+
+  return "open";
+}
+
+function toMatch(fixture: Fixture, id: string): Match {
+  return {
+    id,
+    fixtureId: fixture.id,
+    home: toTeam(fixture.home),
+    away: toTeam(fixture.away),
+    kickoffAt: fixture.utcDate,
+    kickoffLabel: formatKickoff(fixture.utcDate),
+    stadium: fixture.venue ?? "Por confirmar",
+    status: toMatchStatus(fixture.status),
+    prediction: fixture.prediction ?? { home: 0, away: 0 },
+  };
+}
+
+function toExtraMatch(fixture: Fixture): ExtraMatch {
+  return {
+    id: fixture.id,
+    competition: data.competition.name,
+    home: toTeam(fixture.home),
+    away: toTeam(fixture.away),
+    kickoffLabel: formatKickoff(fixture.utcDate),
+    stadium: fixture.venue ?? "Por confirmar",
+  };
+}
+
+function isMainFixture(fixture: Fixture) {
+  return MAIN_TLAS.has(fixture.home.tla) || MAIN_TLAS.has(fixture.away.tla);
+}
+
+function activeFixtures() {
+  const numbered = data.matches.filter((fixture) => fixture.matchday === data.activeRound);
+
+  if (numbered.length) {
+    return [...numbered].sort(
+      (left, right) => new Date(left.utcDate).getTime() - new Date(right.utcDate).getTime()
+    );
+  }
+
+  const latest = Math.max(...data.matches.map((fixture) => fixture.matchday));
+  return data.matches
+    .filter((fixture) => fixture.matchday === latest)
+    .sort((left, right) => new Date(left.utcDate).getTime() - new Date(right.utcDate).getTime());
+}
+
+export function getActiveRound(): Round {
+  const matches = new Map<string, Match>();
+
+  for (const fixture of activeFixtures()) {
+    if (!isMainFixture(fixture)) {
+      continue;
+    }
+
+    const hasSevilla = fixture.home.tla === "SEV" || fixture.away.tla === "SEV";
+    const hasBetis = fixture.home.tla === "BET" || fixture.away.tla === "BET";
+
+    if (hasSevilla) {
+      matches.set(MAIN_SCORE_KEYS.sevilla, toMatch(fixture, MAIN_SCORE_KEYS.sevilla));
+    }
+
+    if (hasBetis && !hasSevilla) {
+      matches.set(MAIN_SCORE_KEYS.betis, toMatch(fixture, MAIN_SCORE_KEYS.betis));
+    }
+  }
+
+  return {
+    number: data.activeRound,
+    competition: data.competition.name,
+    matches: [MAIN_SCORE_KEYS.sevilla, MAIN_SCORE_KEYS.betis]
+      .map((key) => matches.get(key))
+      .filter((match): match is Match => Boolean(match)),
+  };
+}
+
+export function getExtraMatches(): ExtraMatch[] {
+  return activeFixtures()
+    .filter((fixture) => !isMainFixture(fixture))
+    .map(toExtraMatch);
+}
+
+export function getDefaultThirdMatch(): ExtraMatch {
+  const extras = getExtraMatches();
+
+  if (!extras.length) {
+    return fallbackThirdMatch;
+  }
+
+  const overrideId = overrides[String(data.activeRound)];
+  const overridden = extras.find((match) => match.id === overrideId);
+
+  if (overridden) {
+    return overridden;
+  }
+
+  for (const tla of THIRD_MATCH_PRIORITY) {
+    const prioritized = extras.find(
+      (match) => match.home.badgeLabel === tla || match.away.badgeLabel === tla
+    );
+
+    if (prioritized) {
+      return prioritized;
+    }
+  }
+
+  return extras[0];
+}
+
+export function getActiveRoundNumber() {
+  return data.activeRound;
+}
+
+export function getRoundLockAt() {
+  const fixtures = activeFixtures();
+  const firstFixture = fixtures[0];
+
+  if (!firstFixture) {
+    return null;
+  }
+
+  return new Date(new Date(firstFixture.utcDate).getTime() - 60 * 60 * 1000).toISOString();
+}
+
+export function getClosingWeekday() {
+  const fixtures = activeFixtures();
+  const lastFixture = fixtures[fixtures.length - 1];
+
+  if (!lastFixture) {
+    return "domingo";
+  }
+
+  return new Intl.DateTimeFormat("es-ES", {
+    weekday: "long",
+    timeZone: "Europe/Madrid",
+  }).format(new Date(lastFixture.utcDate));
+}
+
+export function hasConfiguredFixtures() {
+  return data.matches.length > 0;
+}

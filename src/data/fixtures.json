@@ -1,0 +1,170 @@
+{
+  "source": "seed",
+  "competition": {
+    "code": "PD",
+    "name": "LaLiga"
+  },
+  "season": 2026,
+  "activeRound": 10,
+  "updatedAt": "2026-10-23T00:00:00.000Z",
+  "matches": [
+    {
+      "id": "seed-sev-val",
+      "matchday": 10,
+      "utcDate": "2026-10-24T16:30:00.000Z",
+      "status": "TIMED",
+      "home": {
+        "id": 559,
+        "name": "Sevilla FC",
+        "shortName": "Sevilla FC",
+        "tla": "SEV",
+        "crest": null
+      },
+      "away": {
+        "id": 95,
+        "name": "Valencia CF",
+        "shortName": "Valencia",
+        "tla": "VCF",
+        "crest": null
+      },
+      "score": {
+        "home": null,
+        "away": null
+      },
+      "venue": "Sánchez-Pizjuán",
+      "prediction": {
+        "home": 2,
+        "away": 1
+      }
+    },
+    {
+      "id": "seed-bet-rso",
+      "matchday": 10,
+      "utcDate": "2026-10-25T20:00:00.000Z",
+      "status": "TIMED",
+      "home": {
+        "id": 90,
+        "name": "Real Betis",
+        "shortName": "Real Betis",
+        "tla": "BET",
+        "crest": null
+      },
+      "away": {
+        "id": 92,
+        "name": "Real Sociedad",
+        "shortName": "R. Sociedad",
+        "tla": "RSO",
+        "crest": null
+      },
+      "score": {
+        "home": null,
+        "away": null
+      },
+      "venue": "Benito Villamarín",
+      "prediction": {
+        "home": 1,
+        "away": 1
+      }
+    },
+    {
+      "id": "extra-ath-atm",
+      "matchday": 10,
+      "utcDate": "2026-10-25T17:30:00.000Z",
+      "status": "TIMED",
+      "home": {
+        "id": 77,
+        "name": "Athletic Club",
+        "shortName": "Athletic",
+        "tla": "ATH",
+        "crest": null
+      },
+      "away": {
+        "id": 78,
+        "name": "Atlético de Madrid",
+        "shortName": "Atlético",
+        "tla": "ATM",
+        "crest": null
+      },
+      "score": {
+        "home": null,
+        "away": null
+      },
+      "venue": "San Mamés"
+    },
+    {
+      "id": "extra-gir-vil",
+      "matchday": 10,
+      "utcDate": "2026-10-24T14:15:00.000Z",
+      "status": "TIMED",
+      "home": {
+        "id": 298,
+        "name": "Girona FC",
+        "shortName": "Girona",
+        "tla": "GIR",
+        "crest": null
+      },
+      "away": {
+        "id": 94,
+        "name": "Villarreal CF",
+        "shortName": "Villarreal",
+        "tla": "VIL",
+        "crest": null
+      },
+      "score": {
+        "home": null,
+        "away": null
+      },
+      "venue": "Montilivi"
+    },
+    {
+      "id": "extra-cel-get",
+      "matchday": 10,
+      "utcDate": "2026-10-25T13:00:00.000Z",
+      "status": "TIMED",
+      "home": {
+        "id": 558,
+        "name": "Celta de Vigo",
+        "shortName": "Celta",
+        "tla": "CEL",
+        "crest": null
+      },
+      "away": {
+        "id": 82,
+        "name": "Getafe CF",
+        "shortName": "Getafe",
+        "tla": "GET",
+        "crest": null
+      },
+      "score": {
+        "home": null,
+        "away": null
+      },
+      "venue": "Balaídos"
+    },
+    {
+      "id": "extra-osa-mll",
+      "matchday": 10,
+      "utcDate": "2026-10-24T18:00:00.000Z",
+      "status": "TIMED",
+      "home": {
+        "id": 79,
+        "name": "CA Osasuna",
+        "shortName": "Osasuna",
+        "tla": "OSA",
+        "crest": null
+      },
+      "away": {
+        "id": 89,
+        "name": "RCD Mallorca",
+        "shortName": "Mallorca",
+        "tla": "MLL",
+        "crest": null
+      },
+      "score": {
+        "home": null,
+        "away": null
+      },
+      "venue": "El Sadar"
+    }
+  ]
+}
