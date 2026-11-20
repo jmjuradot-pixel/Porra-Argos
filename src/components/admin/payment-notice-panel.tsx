@@ -28,15 +28,23 @@ export function PaymentNoticePanel({
   const [confirming, setConfirming] = useState(false);
   const amountCents = notice?.amountCents ?? PAYMENT_FEE_CENTS;
 
-  const handlePublish = () => {
-    publishPaymentNotice();
-    setConfirming(false);
-    onToast("Aviso de pago publicado en la app");
+  const handlePublish = async () => {
+    try {
+      await publishPaymentNotice();
+      setConfirming(false);
+      onToast("Aviso de pago publicado en la app");
+    } catch {
+      onToast("No se pudo publicar el aviso. Inténtalo de nuevo.");
+    }
   };
 
-  const handleWithdraw = () => {
-    withdrawPaymentNotice();
-    onToast("Aviso de pago retirado");
+  const handleWithdraw = async () => {
+    try {
+      await withdrawPaymentNotice();
+      onToast("Aviso de pago retirado");
+    } catch {
+      onToast("No se pudo retirar el aviso. Inténtalo de nuevo.");
+    }
   };
 
   return (

@@ -1,3 +1,5 @@
+import { hydrateConfig } from "./config";
+import { hydratePayments } from "./payments";
 import { hydrateResults } from "./results";
 import { hydrateRoundControl } from "./round-control";
 import { hydrateTickets, hydrateThirdMatch } from "./shared-predictions";
@@ -11,10 +13,12 @@ let subscribed = false;
 
 async function loadAll(): Promise<void> {
   await Promise.allSettled([
+    hydrateConfig(),
     hydrateTickets(),
     hydrateResults(),
     hydrateThirdMatch(),
     hydrateRoundControl(),
+    hydratePayments(),
   ]);
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CONFIG_EVENT } from "@/lib/config";
 import {
   getPaymentNotice,
   getPaymentRoster,
@@ -22,10 +23,12 @@ export function usePayments() {
 
     sync();
     window.addEventListener(PAYMENTS_EVENT, sync);
+    window.addEventListener(CONFIG_EVENT, sync);
     window.addEventListener("storage", sync);
 
     return () => {
       window.removeEventListener(PAYMENTS_EVENT, sync);
+      window.removeEventListener(CONFIG_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);

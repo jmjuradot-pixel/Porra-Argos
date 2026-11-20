@@ -178,7 +178,8 @@ Esta versión es un MVP local-first con una capa multiusuario opcional en marcha
   cuenta demo, según las variables de entorno.
 - **Juego (P2.2):** boletos, resultados, partido desempate y cierre de jornada se guardan en Supabase
   cuando está configurado. En modo local siguen en `localStorage`.
-- **Dinero (P2.3):** pagos, avisos y configuración siguen en `localStorage` de momento.
+- **Dinero (P2.3):** pagos, avisos y configuración también se comparten por Supabase. El roster se
+  construye desde los perfiles, así que cualquier jugador registrado aparece para todos.
 
 El motor de resultados, la puntuación, las clasificaciones y el bote se calculan desde los datos
 cargados (locales o de Supabase). El plan completo de migración está en `ROADMAP.md`.

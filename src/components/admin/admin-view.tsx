@@ -37,14 +37,22 @@ export function AdminView() {
     window.setTimeout(() => setToast(null), 2400);
   };
 
-  const handleConfirm = (member: MemberPayment) => {
-    updateMemberPayment(member.id, "paid");
-    showToast(`Pago de ${member.name} confirmado`);
+  const handleConfirm = async (member: MemberPayment) => {
+    try {
+      await updateMemberPayment(member.id, "paid");
+      showToast(`Pago de ${member.name} confirmado`);
+    } catch {
+      showToast("No se pudo confirmar el pago. Inténtalo de nuevo.");
+    }
   };
 
-  const handleRevert = (member: MemberPayment) => {
-    updateMemberPayment(member.id, "pending");
-    showToast(`Pago de ${member.name} revertido`);
+  const handleRevert = async (member: MemberPayment) => {
+    try {
+      await updateMemberPayment(member.id, "pending");
+      showToast(`Pago de ${member.name} revertido`);
+    } catch {
+      showToast("No se pudo revertir el pago. Inténtalo de nuevo.");
+    }
   };
 
   return (

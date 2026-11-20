@@ -124,8 +124,12 @@ Los datos se cargan en `initStore()` y se sincronizan al volver a la pestaña. E
 
 ### P2.3 — Pagos, avisos y configuración
 
-- [ ] Migrar pagos, avisos y configuración de la porra.
-- [ ] Repuntar los hooks `use-payments` y `use-config`.
+- [x] Migrar pagos, avisos y configuración de la porra a Supabase.
+- [x] Construir el roster de jugadores desde `profiles` (ya no depende de los usuarios locales).
+- [x] Repuntar los hooks `use-payments` y `use-config` a la caché compartida.
+
+Con esto desaparece el hueco transitorio: el jugador recién registrado aparece en el roster de pagos
+de todos los dispositivos.
 
 ### P2.4 — Tiempo real, importación y documentación
 

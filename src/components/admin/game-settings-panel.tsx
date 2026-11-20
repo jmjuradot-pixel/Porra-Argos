@@ -29,16 +29,21 @@ export function GameSettingsPanel() {
     Number.isFinite(feeCents) && feeCents > 0 && Number.isFinite(roundsValue) && roundsValue > 0;
   const blockCents = valid ? feeCents * roundsValue : 0;
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!valid) {
       setToast("Revisa la cuota y las jornadas por pago");
       window.setTimeout(() => setToast(null), 2400);
       return;
     }
 
-    setConfig({ feePerRoundCents: feeCents, roundsPerPayment: roundsValue });
-    setDirty(false);
-    setToast("Ajustes guardados");
+    try {
+      await setConfig({ feePerRoundCents: feeCents, roundsPerPayment: roundsValue });
+      setDirty(false);
+      setToast("Ajustes guardados");
+    } catch {
+      setToast("No se pudieron guardar los ajustes. Inténtalo de nuevo.");
+    }
+
     window.setTimeout(() => setToast(null), 2400);
   };
 
