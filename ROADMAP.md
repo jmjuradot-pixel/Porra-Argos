@@ -17,10 +17,11 @@ La app ya tiene el flujo visual y buena parte del MVP:
 
 Limitaciones principales:
 
-- Los datos de juego (boletos, pagos, avisos, resultados y cierre) siguen en `localStorage`:
-  cada navegador tiene su propia copia hasta terminar P2.2 y P2.3.
+- Boletos, resultados, desempate y cierre ya se comparten via Supabase (P2.2). Pagos, avisos y
+  configuración siguen en `localStorage` hasta P2.3.
 - La autenticación ya puede usar Supabase (email + contraseña) si se configuran las variables de
   entorno; sin ellas la app funciona en modo local con la cuenta demo.
+- La sincronización entre dispositivos se hace al recuperar el foco; el tiempo real llega en P2.4.
 - El calendario solo guarda la jornada activa y el sync real no está probado.
 - El tercer partido elegido por el admin solo cambia en su navegador.
 - El bote se acumula en local; el reparto entre dispositivos necesita Supabase.
@@ -99,7 +100,7 @@ Decisiones tomadas:
 Objetivo: que varias personas usen la app desde móviles distintos y compartan los mismos datos.
 
 La migración se hace por fases, manteniendo siempre el modo local como respaldo mientras
-`NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` estén vacías.
+`NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` estén vacías.
 
 ### P2.1 — Cliente, esquema y autenticación
 
@@ -113,9 +114,13 @@ La migración se hace por fases, manteniendo siempre el modo local como respaldo
 
 ### P2.2 — Boletos, resultados, tercer partido y cierre
 
-- [ ] Migrar boletos, resultados, tercer partido y control de cierre.
-- [ ] Sustituir los hooks de `localStorage` por acceso a Supabase en estos dominios.
-- [ ] Mantener el bloqueo de duplicados con la firma del boleto.
+- [x] Migrar boletos, resultados, tercer partido y control de cierre a Supabase.
+- [x] Mantener los getters síncronos mediante una caché en memoria hidratada desde Supabase.
+- [x] Mantener el bloqueo de duplicados con la firma del boleto (índice único en BD + aviso en la UI).
+- [x] Recargar datos al recuperar el foco para ver cambios de otros dispositivos.
+
+Los datos se cargan en `initStore()` y se sincronizan al volver a la pestaña. El tiempo real con
+`postgres_changes` queda para P2.4. El modo local sigue funcionando igual para el smoke test.
 
 ### P2.3 — Pagos, avisos y configuración
 

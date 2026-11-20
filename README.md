@@ -108,15 +108,15 @@ Copia `.env.example` a `.env.local` y rellena lo que necesites.
 | `FOOTBALL_DATA_API_KEY` | Clave de football-data.org para `npm run sync-fixtures` |
 | `FOOTBALL_DATA_SEASON` | Temporada opcional, por ejemplo `2026` |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase (capa multiusuario) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon key pública de Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`), la pública |
 
 La app no necesita ninguna clave para arrancar: sin variables funciona en modo local.
 
 ## Modo local y modo Supabase
 
 La app arranca en **modo local** (todo en `localStorage`) mientras `NEXT_PUBLIC_SUPABASE_URL` y
-`NEXT_PUBLIC_SUPABASE_ANON_KEY` estén vacías. En ese modo está disponible la cuenta demo y el botón
-**Probar con cuenta demo**.
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` estén vacías. En ese modo está disponible la cuenta demo y el
+botón **Probar con cuenta demo**.
 
 Al rellenar esas dos variables, la app pasa a **modo Supabase**: el registro y el inicio de sesión se
 hacen con email + contraseña contra tu proyecto, y el botón demo desaparece.
@@ -124,12 +124,18 @@ hacen con email + contraseña contra tu proyecto, y el botón demo desaparece.
 ### Puesta en marcha de Supabase (P2.1)
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
-2. En **Project Settings → API** copia la URL y la anon key a `.env.local`:
+2. En el diálogo **Connect** del dashboard (o en **Settings → API Keys**) copia la URL y la
+   **publishable key** (`sb_publishable_...`) a `.env.local`:
 
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_anon_key
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
    ```
+
+   Supabase está retirando las antiguas `anon` / `service_role` keys a finales de 2026. Usa siempre
+   la publishable en el frontend; la secret (`sb_secret_...`) salta las políticas RLS y nunca debe
+   aparecer en el navegador ni en el repositorio. Si tu proyecto aún solo tiene anon key, sigue
+   funcionando como respaldo.
 
 3. En el **SQL Editor** ejecuta, en orden, los ficheros de `supabase/migrations/`:
    `0001_auth.sql`, `0002_game.sql` y `0003_money.sql`.
@@ -170,11 +176,12 @@ Esta versión es un MVP local-first con una capa multiusuario opcional en marcha
 
 - **Autenticación (P2.1):** ya funciona con Supabase (email + contraseña) o en modo local con la
   cuenta demo, según las variables de entorno.
-- **Datos de juego:** los boletos, pagos, avisos, resultados y el estado de la jornada siguen en
-  `localStorage`, por lo que cada navegador mantiene su propia copia hasta completar P2.2 y P2.3.
+- **Juego (P2.2):** boletos, resultados, partido desempate y cierre de jornada se guardan en Supabase
+  cuando está configurado. En modo local siguen en `localStorage`.
+- **Dinero (P2.3):** pagos, avisos y configuración siguen en `localStorage` de momento.
 
-El motor de resultados, la puntuación, las clasificaciones y el bote ya son reales y se calculan desde
-los datos locales. El plan completo de migración está en `ROADMAP.md`.
+El motor de resultados, la puntuación, las clasificaciones y el bote se calculan desde los datos
+cargados (locales o de Supabase). El plan completo de migración está en `ROADMAP.md`.
 
 ## Calendario
 

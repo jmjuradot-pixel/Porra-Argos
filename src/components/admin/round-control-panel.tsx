@@ -66,7 +66,7 @@ export function RoundControlPanel() {
           <button
             className="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-sevilla-red/25 bg-sevilla-red/5 font-label-md text-label-md text-sevilla-red disabled:opacity-40"
             disabled={control.manual === "closed"}
-            onClick={() => setManualRoundState("closed")}
+            onClick={() => void setManualRoundState("closed")}
             type="button"
           >
             <Icon className="text-[15px]" name="lock" />
@@ -75,7 +75,7 @@ export function RoundControlPanel() {
           <button
             className="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-status-paid/25 bg-status-paid/5 font-label-md text-label-md text-status-paid disabled:opacity-40"
             disabled={control.manual === "open"}
-            onClick={() => setManualRoundState("open")}
+            onClick={() => void setManualRoundState("open")}
             type="button"
           >
             <Icon className="text-[15px]" name="lock_open" />
@@ -86,7 +86,7 @@ export function RoundControlPanel() {
         {control.manual !== "auto" ? (
           <button
             className="mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-surface-base font-label-badge text-[9px] uppercase tracking-[0.06em] text-text-secondary"
-            onClick={() => setManualRoundState("auto")}
+            onClick={() => void setManualRoundState("auto")}
             type="button"
           >
             <Icon className="text-[14px]" name="restart_alt" />

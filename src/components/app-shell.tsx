@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/hooks/use-session";
 import { getPageMeta } from "@/lib/navigation";
 import { BottomNav } from "./bottom-nav";
+import { DataStore } from "./data-store";
 import { Header } from "./header";
 import { PaymentNoticeBanner } from "./payment-notice-banner";
 
@@ -44,6 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <DataStore />
       <Header subtitle={meta.subtitle} />
       <main className="mx-auto w-full max-w-[480px] flex-1 px-margin pb-[calc(10rem+env(safe-area-inset-bottom,0px))] pt-[calc(5rem+env(safe-area-inset-top,0px))]">
         <PaymentNoticeBanner />

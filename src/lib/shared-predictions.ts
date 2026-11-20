@@ -1,5 +1,6 @@
 import { getActiveRoundNumber, getDefaultThirdMatch } from "./fixtures";
 import { extraMatches } from "./mock-data";
+import { getSupabase, isSupabaseEnabled } from "./supabase";
 import type { ExtraMatch, PredictionTicket, ThirdPick } from "./types";
 import { clampScore } from "./utils";
 
@@ -191,6 +192,100 @@ function isTicket(value: unknown): value is PredictionTicket {
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/*                        Modo Supabase (caché en memoria)                    */
+/* -------------------------------------------------------------------------- */
+
+type ProfileEmbed = { name: string; initials: string };
+
+type TicketRow = {
+  id: string;
+  user_id: string;
+  round_number: number;
+  scores: PredictionTicket["scores"];
+  third_match_id: string;
+  third_pick: ThirdPick;
+  joker: string | null;
+  submitted_at: string;
+  profiles: ProfileEmbed | ProfileEmbed[] | null;
+};
+
+type ThirdMatchRow = {
+  round_number: number;
+  match_id: string;
+};
+
+let ticketsCache: Record<number, PredictionTicket[]> | null = null;
+let thirdMatchCache: Record<number, string> | null = null;
+
+function rowToTicket(row: TicketRow): PredictionTicket {
+  const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+
+  return normalizeTicket({
+    id: row.id,
+    userId: row.user_id,
+    userName: profile?.name ?? "Jugador",
+    initials: profile?.initials ?? "??",
+    scores: row.scores,
+    thirdMatchId: row.third_match_id,
+    thirdPick: row.third_pick,
+    joker: row.joker,
+    submittedAt: row.submitted_at,
+  });
+}
+
+export async function hydrateTickets(): Promise<void> {
+  const supabase = getSupabase();
+
+  if (!supabase) {
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("tickets")
+    .select(
+      "id, user_id, round_number, scores, third_match_id, third_pick, joker, submitted_at, profiles(name, initials)"
+    );
+
+  if (error) {
+    console.warn("[supabase] No se pudieron cargar los boletos:", error.message);
+    return;
+  }
+
+  const grouped: Record<number, PredictionTicket[]> = {};
+
+  for (const row of (data ?? []) as unknown as TicketRow[]) {
+    const ticket = rowToTicket(row);
+    grouped[row.round_number] ??= [];
+    grouped[row.round_number].push(ticket);
+  }
+
+  ticketsCache = grouped;
+  window.dispatchEvent(new Event(TICKETS_EVENT));
+}
+
+export async function hydrateThirdMatch(): Promise<void> {
+  const supabase = getSupabase();
+
+  if (!supabase) {
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("third_match_overrides")
+    .select("round_number, match_id");
+
+  if (error) {
+    console.warn("[supabase] No se pudo cargar el partido desempate:", error.message);
+    return;
+  }
+
+  thirdMatchCache = Object.fromEntries(
+    ((data ?? []) as ThirdMatchRow[]).map((row) => [row.round_number, row.match_id])
+  );
+  window.dispatchEvent(new Event(THIRD_MATCH_EVENT));
+}
+
 export function ensureSeedTickets(round = getActiveRoundNumber()) {
   if (typeof window === "undefined") {
     return;
@@ -202,6 +297,10 @@ export function ensureSeedTickets(round = getActiveRoundNumber()) {
 }
 
 export function getTicketsForRound(round: number): PredictionTicket[] {
+  if (isSupabaseEnabled()) {
+    return ticketsCache?.[round] ?? [];
+  }
+
   if (typeof window === "undefined") {
     return [];
   }
@@ -251,24 +350,63 @@ export function findDuplicate(
   );
 }
 
-export function saveTicket(input: PredictionTicket) {
+export async function saveTicket(
+  input: PredictionTicket
+): Promise<{ ticket: PredictionTicket } | { error: string; duplicate?: PredictionTicket }> {
   const ticket = normalizeTicket(input);
+  const round = getActiveRoundNumber();
   const duplicate = findDuplicate(ticket.scores, ticket.thirdPick, ticket.userId);
 
   if (duplicate) {
     return {
       error: `Ese boleto ya lo tiene ${duplicate.userName}.`,
       duplicate,
-    } as const;
+    };
+  }
+
+  const supabase = getSupabase();
+
+  if (supabase) {
+    const { error } = await supabase.from("tickets").insert({
+      user_id: ticket.userId,
+      round_number: round,
+      scores: ticket.scores,
+      third_match_id: ticket.thirdMatchId,
+      third_pick: ticket.thirdPick,
+      joker: ticket.joker,
+      submitted_at: ticket.submittedAt,
+    });
+
+    if (error) {
+      if (error.code === "23505") {
+        return { error: "Ese boleto completo ya está registrado. Cambia un marcador o el 1X2." };
+      }
+
+      return { error: "No se pudo enviar el boleto. Inténtalo de nuevo." };
+    }
+
+    const stored: PredictionTicket = { ...ticket, id: `ticket-${ticket.userId}` };
+    const current = ticketsCache?.[round] ?? [];
+    ticketsCache = {
+      ...(ticketsCache ?? {}),
+      [round]: [...current.filter((item) => item.userId !== ticket.userId), stored],
+    };
+    window.dispatchEvent(new Event(TICKETS_EVENT));
+    return { ticket: stored };
   }
 
   const tickets = getTickets().filter((item) => item.userId !== ticket.userId);
-  window.localStorage.setItem(ticketsKey(getActiveRoundNumber()), JSON.stringify([...tickets, ticket]));
+  window.localStorage.setItem(ticketsKey(round), JSON.stringify([...tickets, ticket]));
   window.dispatchEvent(new Event(TICKETS_EVENT));
-  return { ticket } as const;
+  return { ticket };
 }
 
 export function getSelectedThirdMatch(): ExtraMatch {
+  if (isSupabaseEnabled()) {
+    const selectedId = thirdMatchCache?.[getActiveRoundNumber()];
+    return extraMatches.find((match) => match.id === selectedId) ?? getDefaultThirdMatch();
+  }
+
   if (typeof window === "undefined") {
     return getDefaultThirdMatch();
   }
@@ -277,13 +415,30 @@ export function getSelectedThirdMatch(): ExtraMatch {
   return extraMatches.find((match) => match.id === selectedId) ?? getDefaultThirdMatch();
 }
 
-export function setSelectedThirdMatch(matchId: string) {
+export async function setSelectedThirdMatch(matchId: string): Promise<void> {
   const match = extraMatches.find((candidate) => candidate.id === matchId);
 
   if (!match) {
     return;
   }
 
-  window.localStorage.setItem(thirdMatchKey(getActiveRoundNumber()), match.id);
+  const round = getActiveRoundNumber();
+  const supabase = getSupabase();
+
+  if (supabase) {
+    const { error } = await supabase
+      .from("third_match_overrides")
+      .upsert({ round_number: round, match_id: match.id, updated_at: new Date().toISOString() });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    thirdMatchCache = { ...(thirdMatchCache ?? {}), [round]: match.id };
+    window.dispatchEvent(new Event(THIRD_MATCH_EVENT));
+    return;
+  }
+
+  window.localStorage.setItem(thirdMatchKey(round), match.id);
   window.dispatchEvent(new Event(THIRD_MATCH_EVENT));
 }

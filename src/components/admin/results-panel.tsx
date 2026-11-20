@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { Toast } from "@/components/toast";
 import { ScoreStepper } from "@/components/jornada/score-stepper";
@@ -8,10 +8,15 @@ import { useSession } from "@/hooks/use-session";
 import { useStandings } from "@/hooks/use-standings";
 import { useThirdMatch } from "@/hooks/use-third-match";
 import { currentRound } from "@/lib/mock-data";
-import { clearRoundResult, getRoundResult, saveRoundResult } from "@/lib/results";
+import {
+  clearRoundResult,
+  getRoundResult,
+  RESULTS_EVENT,
+  saveRoundResult,
+} from "@/lib/results";
 import { rankTickets } from "@/lib/scoring";
-import { getTickets } from "@/lib/shared-predictions";
-import type { RoundResult, ThirdPick } from "@/lib/types";
+import { getTickets, TICKETS_EVENT } from "@/lib/shared-predictions";
+import type { PredictionTicket, RoundResult, ThirdPick } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const picks: Array<{ value: ThirdPick; label: string; hint: string }> = [
@@ -38,7 +43,25 @@ export function ResultsPanel() {
   const thirdMatch = useThirdMatch();
   const { activeRound } = useStandings();
   const [result, setResult] = useState<RoundResult>(() => initialResult(activeRound));
+  const [tickets, setTickets] = useState<PredictionTicket[]>(() => getTickets());
+  const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sync = () => setResult(initialResult(activeRound));
+
+    sync();
+    window.addEventListener(RESULTS_EVENT, sync);
+    return () => window.removeEventListener(RESULTS_EVENT, sync);
+  }, [activeRound]);
+
+  useEffect(() => {
+    const sync = () => setTickets(getTickets());
+
+    sync();
+    window.addEventListener(TICKETS_EVENT, sync);
+    return () => window.removeEventListener(TICKETS_EVENT, sync);
+  }, []);
 
   const complete = Boolean(result.sevilla && result.betis && result.thirdPick);
 
@@ -48,10 +71,10 @@ export function ResultsPanel() {
     }
 
     const resolved: RoundResult = { ...result, thirdMatchId: thirdMatch.id };
-    const ranked = rankTickets(getTickets(), resolved);
+    const ranked = rankTickets(tickets, resolved);
 
     return ranked[0] ?? null;
-  }, [complete, result, thirdMatch.id]);
+  }, [complete, result, thirdMatch.id, tickets]);
 
   const perfect = useMemo(() => {
     if (!complete) {
@@ -59,8 +82,8 @@ export function ResultsPanel() {
     }
 
     const resolved: RoundResult = { ...result, thirdMatchId: thirdMatch.id };
-    return rankTickets(getTickets(), resolved).find((score) => score.perfect) ?? null;
-  }, [complete, result, thirdMatch.id]);
+    return rankTickets(tickets, resolved).find((score) => score.perfect) ?? null;
+  }, [complete, result, thirdMatch.id, tickets]);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -78,25 +101,36 @@ export function ResultsPanel() {
     });
   };
 
-  const handleSave = () => {
-    if (!complete) {
-      showToast("Completa los tres resultados antes de guardar");
+  const handleSave = async () => {
+    if (!complete || saving) {
       return;
     }
 
-    saveRoundResult({
-      ...result,
-      roundNumber: activeRound,
-      thirdMatchId: thirdMatch.id,
-    });
-    setResult(getRoundResult(activeRound) ?? result);
-    showToast(`Resultado de la Jornada ${activeRound} guardado`);
+    setSaving(true);
+
+    try {
+      const stored = await saveRoundResult({
+        ...result,
+        roundNumber: activeRound,
+        thirdMatchId: thirdMatch.id,
+      });
+      setResult(stored);
+      showToast(`Resultado de la Jornada ${activeRound} guardado`);
+    } catch {
+      showToast("No se pudo guardar el resultado. Inténtalo de nuevo.");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleClear = () => {
-    clearRoundResult(activeRound);
-    setResult(initialResult(activeRound));
-    showToast("Resultado eliminado");
+  const handleClear = async () => {
+    try {
+      await clearRoundResult(activeRound);
+      setResult(initialResult(activeRound));
+      showToast("Resultado eliminado");
+    } catch {
+      showToast("No se pudo borrar el resultado. Inténtalo de nuevo.");
+    }
   };
 
   return (
@@ -261,7 +295,7 @@ export function ResultsPanel() {
       <div className="mt-3 flex gap-2">
         <button
           className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary-container font-label-md text-label-md text-on-primary transition-opacity disabled:opacity-40"
-          disabled={!complete}
+          disabled={!complete || saving}
           onClick={handleSave}
           type="button"
         >

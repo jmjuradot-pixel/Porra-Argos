@@ -17,9 +17,14 @@ export function ThirdMatchPicker() {
     setChoice(selected.id);
   }, [selected.id]);
 
-  const handleSave = () => {
-    setSelectedThirdMatch(choice);
-    setToast("Partido desempate actualizado");
+  const handleSave = async () => {
+    try {
+      await setSelectedThirdMatch(choice);
+      setToast("Partido desempate actualizado");
+    } catch {
+      setToast("No se pudo guardar el desempate. Inténtalo de nuevo.");
+    }
+
     window.setTimeout(() => setToast(null), 2400);
   };
 

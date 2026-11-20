@@ -8,7 +8,7 @@ import { useSession } from "@/hooks/use-session";
 import { useThirdMatch } from "@/hooks/use-third-match";
 import { currentRound, extraMatches } from "@/lib/mock-data";
 import { formatRoundDeadline } from "@/lib/round-control";
-import { findDuplicate, getTickets, saveTicket } from "@/lib/shared-predictions";
+import { findDuplicate, getTickets, saveTicket, TICKETS_EVENT } from "@/lib/shared-predictions";
 import type { ThirdPick } from "@/lib/types";
 import { clampScore, formatCountdown } from "@/lib/utils";
 import { DuplicateTicketModal } from "./duplicate-ticket-modal";
@@ -115,27 +115,37 @@ export function JornadaView() {
       return;
     }
 
-    const ownTicket = getTickets().find((ticket) => ticket.userId === session.id);
-    const stored = readDraft(session.id);
+    const load = () => {
+      const ownTicket = getTickets().find((ticket) => ticket.userId === session.id);
+      const stored = readDraft(session.id);
 
-    if (ownTicket) {
-      setSavedScores(ownTicket.scores);
-      setSavedJoker(ownTicket.joker ?? "");
-      setSavedThirdPick(ownTicket.thirdPick);
-      setSavedThirdMatchId(ownTicket.thirdMatchId);
-      setScores(ownTicket.scores);
-      setJoker(ownTicket.joker ?? "");
-      setThirdPick(ownTicket.thirdPick);
-      setHasSaved(true);
-      setLastSavedAt("enviado");
-    } else if (stored) {
-      setScores(stored.scores);
-      setJoker(stored.joker);
-      setThirdPick(stored.thirdPick);
-      setLastSavedAt("recuperado");
-    }
+      if (ownTicket) {
+        setSavedScores(ownTicket.scores);
+        setSavedJoker(ownTicket.joker ?? "");
+        setSavedThirdPick(ownTicket.thirdPick);
+        setSavedThirdMatchId(ownTicket.thirdMatchId);
+        setScores(ownTicket.scores);
+        setJoker(ownTicket.joker ?? "");
+        setThirdPick(ownTicket.thirdPick);
+        setHasSaved(true);
+        setLastSavedAt("enviado");
+      } else if (stored) {
+        setScores(stored.scores);
+        setJoker(stored.joker);
+        setThirdPick(stored.thirdPick);
+        setLastSavedAt("recuperado");
+      }
 
-    setReady(true);
+      setReady(true);
+    };
+
+    load();
+    // En modo Supabase los boletos llegan de forma asíncrona.
+    window.addEventListener(TICKETS_EVENT, load);
+
+    return () => {
+      window.removeEventListener(TICKETS_EVENT, load);
+    };
   }, [session]);
 
   useEffect(() => {
@@ -258,39 +268,44 @@ export function JornadaView() {
       clearTimeout(saveTimer.current);
     }
 
-    saveTimer.current = setTimeout(() => {
-      const result = saveTicket({
-        id: `ticket-${session.id}`,
-        userId: session.id,
-        userName: session.name,
-        initials: session.initials,
-        scores,
-        thirdMatchId: thirdMatch.id,
-        thirdPick,
-        joker: joker || null,
-        submittedAt: new Date().toISOString(),
-      });
+    saveTimer.current = setTimeout(async () => {
+      try {
+        const result = await saveTicket({
+          id: `ticket-${session.id}`,
+          userId: session.id,
+          userName: session.name,
+          initials: session.initials,
+          scores,
+          thirdMatchId: thirdMatch.id,
+          thirdPick,
+          joker: joker || null,
+          submittedAt: new Date().toISOString(),
+        });
 
-      const message = "error" in result ? result.error : null;
+        const message = "error" in result ? result.error : null;
 
-      if (message) {
-        setFormError(message);
-        if ("duplicate" in result && result.duplicate) {
-          setDuplicateHolder(result.duplicate.userName);
+        if (message) {
+          setFormError(message);
+          if ("duplicate" in result && result.duplicate) {
+            setDuplicateHolder(result.duplicate.userName);
+          }
+          setToast("No se pudo enviar el boleto");
+          setSaving(false);
+          return;
         }
-        setToast("No se pudo enviar el boleto");
-        setSaving(false);
-        return;
-      }
 
-      setSavedScores(scores);
-      setSavedJoker(joker);
-      setSavedThirdPick(thirdPick);
-      setSavedThirdMatchId(thirdMatch.id);
-      setHasSaved(true);
-      setLastSavedAt("ahora mismo");
-      setSaving(false);
-      setToast("Boleto enviado y añadido al resumen");
+        setSavedScores(scores);
+        setSavedJoker(joker);
+        setSavedThirdPick(thirdPick);
+        setSavedThirdMatchId(thirdMatch.id);
+        setHasSaved(true);
+        setLastSavedAt("ahora mismo");
+        setSaving(false);
+        setToast("Boleto enviado y añadido al resumen");
+      } catch {
+        setFormError("No se pudo enviar el boleto. Inténtalo de nuevo.");
+        setSaving(false);
+      }
     }, 650);
   }, [
     hasSaved,
