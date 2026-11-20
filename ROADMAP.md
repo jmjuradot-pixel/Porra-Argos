@@ -21,7 +21,7 @@ Limitaciones principales:
   configuración siguen en `localStorage` hasta P2.3.
 - La autenticación ya puede usar Supabase (email + contraseña) si se configuran las variables de
   entorno; sin ellas la app funciona en modo local con la cuenta demo.
-- La sincronización entre dispositivos se hace al recuperar el foco; el tiempo real llega en P2.4.
+- La sincronización entre dispositivos funciona por Realtime y se refuerza al recuperar el foco.
 - El calendario solo guarda la jornada activa y el sync real no está probado.
 - El tercer partido elegido por el admin solo cambia en su navegador.
 - El bote se acumula en local; el reparto entre dispositivos necesita Supabase.
@@ -133,9 +133,13 @@ de todos los dispositivos.
 
 ### P2.4 — Tiempo real, importación y documentación
 
-- [ ] Añadir actualizaciones en tiempo real donde aporten valor.
-- [ ] Importar los datos demo actuales.
-- [ ] Documentar la puesta en marcha de Supabase.
+- [x] Suscripción a `postgres_changes` para todas las tablas del juego.
+- [x] Nueva migración `0004_realtime.sql` que añade las tablas a la publicación de Realtime.
+- [x] Documentar la puesta en marcha de Supabase y el modelo de publishable keys.
+- [x] Decidir no importar los datos demo a Supabase: la porra real empieza vacía.
+
+**Cierre de P2:** los boletos, pagos y clasificaciones se comparten entre dispositivos. Pendiente de
+verificación con el proyecto Supabase real una vez aplicadas las cuatro migraciones.
 
 **Criterio de cierre:** dos dispositivos ven el mismo boleto, el mismo estado de pago y la misma clasificación.
 

@@ -138,7 +138,7 @@ hacen con email + contraseña contra tu proyecto, y el botón demo desaparece.
    funcionando como respaldo.
 
 3. En el **SQL Editor** ejecuta, en orden, los ficheros de `supabase/migrations/`:
-   `0001_auth.sql`, `0002_game.sql` y `0003_money.sql`.
+   `0001_auth.sql`, `0002_game.sql`, `0003_money.sql` y `0004_realtime.sql`.
 4. Registra tu cuenta desde la pantalla de acceso.
 5. Nombra al primer administrador con:
 
@@ -182,7 +182,11 @@ Esta versión es un MVP local-first con una capa multiusuario opcional en marcha
   construye desde los perfiles, así que cualquier jugador registrado aparece para todos.
 
 El motor de resultados, la puntuación, las clasificaciones y el bote se calculan desde los datos
-cargados (locales o de Supabase). El plan completo de migración está en `ROADMAP.md`.
+cargados (locales o de Supabase). Los cambios de otros dispositivos llegan por Realtime y se
+refrescan al volver a la pestaña. El plan completo de migración está en `ROADMAP.md`.
+
+Los jugadores demo (Juanillo, Curro…) **no** se importan a Supabase: la porra real empieza vacía y
+cada jugador se registra con su email. Esos datos solo existen en el modo local de prueba.
 
 ## Calendario
 

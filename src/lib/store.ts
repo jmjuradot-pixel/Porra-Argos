@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { hydrateConfig } from "./config";
 import { hydratePayments } from "./payments";
 import { hydrateResults } from "./results";
@@ -7,9 +8,21 @@ import { getSupabase, isSupabaseEnabled } from "./supabase";
 
 export const STORE_EVENT = "porra-argos:store-change";
 
+const REALTIME_TABLES = [
+  "tickets",
+  "results",
+  "round_control",
+  "third_match_overrides",
+  "config",
+  "payments",
+  "payment_notices",
+  "profiles",
+] as const;
+
 let initPromise: Promise<void> | null = null;
 let refreshing = false;
 let subscribed = false;
+let realtimeSubscribed = false;
 
 async function loadAll(): Promise<void> {
   await Promise.allSettled([
@@ -20,6 +33,27 @@ async function loadAll(): Promise<void> {
     hydrateRoundControl(),
     hydratePayments(),
   ]);
+}
+
+async function handleRealtimeChange(table: string): Promise<void> {
+  switch (table) {
+    case "tickets":
+      return hydrateTickets();
+    case "results":
+      return hydrateResults();
+    case "round_control":
+      return hydrateRoundControl();
+    case "third_match_overrides":
+      return hydrateThirdMatch();
+    case "config":
+      return hydrateConfig();
+    case "profiles":
+    case "payments":
+    case "payment_notices":
+      return hydratePayments();
+    default:
+      return;
+  }
 }
 
 function subscribeRefresh() {
@@ -48,6 +82,27 @@ function subscribeRefresh() {
   });
 }
 
+function subscribeRealtime(supabase: SupabaseClient) {
+  if (realtimeSubscribed) {
+    return;
+  }
+
+  realtimeSubscribed = true;
+  const channel = supabase.channel("porra-argos-data");
+
+  for (const table of REALTIME_TABLES) {
+    channel.on(
+      "postgres_changes",
+      { event: "*", schema: "public", table },
+      (payload) => {
+        void handleRealtimeChange(payload.table ?? table);
+      }
+    );
+  }
+
+  channel.subscribe();
+}
+
 /**
  * Carga los datos compartidos desde Supabase a la caché en memoria.
  *
@@ -68,6 +123,7 @@ export async function initStore(): Promise<void> {
   initPromise = (async () => {
     await loadAll();
     subscribeRefresh();
+    subscribeRealtime(supabase);
     window.dispatchEvent(new Event(STORE_EVENT));
   })();
 
