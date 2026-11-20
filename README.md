@@ -86,6 +86,10 @@ $env:SMOKE_BASE_URL="http://localhost:3000"
 npm run smoke
 ```
 
+> El smoke test usa la cuenta demo y los 13 boletos semilla, así que solo funciona en **modo local**.
+> Si tienes `.env.local` con Supabase, deja las dos variables vacías al construir/arrancar para
+> ejecutarlo, o cambia el nombre del archivo temporalmente.
+
 ## Reglas y puntuación
 
 - Cada jornada se pronostican los marcadores de Sevilla y Betis más un tercer partido en 1X2.
