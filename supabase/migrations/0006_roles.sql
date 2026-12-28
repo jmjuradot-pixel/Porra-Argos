@@ -98,7 +98,9 @@ begin
   return new;
 end $$;
 
--- Solo el admin técnico puede cambiar roles (incluido el propio).
+-- Solo el admin técnico puede cambiar roles desde la app (incluido el propio).
+-- Cuando auth.uid() es nulo (SQL Editor / backend) se permite, para poder
+-- asignar el primer owner o recuperar el acceso si no queda ninguno.
 create or replace function public.protect_profile_role()
 returns trigger
 language plpgsql
@@ -106,7 +108,9 @@ security definer
 set search_path = public
 as $$
 begin
-  if new.role is distinct from old.role and not public.is_owner() then
+  if auth.uid() is not null
+     and new.role is distinct from old.role
+     and not public.is_owner() then
     new.role := old.role;
   end if;
 
