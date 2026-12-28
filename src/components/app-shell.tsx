@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/hooks/use-session";
 import { getPageMeta } from "@/lib/navigation";
+import { canAccessAdmin } from "@/lib/roles";
 import { BottomNav } from "./bottom-nav";
 import { DataStore } from "./data-store";
 import { Header } from "./header";
@@ -26,7 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (pathname.startsWith("/admin") && session.role !== "admin") {
+    if (pathname.startsWith("/admin") && !canAccessAdmin(session)) {
       router.replace("/");
     }
   }, [isAuthPage, pathname, ready, router, session]);

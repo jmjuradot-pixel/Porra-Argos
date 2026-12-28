@@ -6,7 +6,7 @@ Actualizado: 13 de noviembre de 2026
 
 La app ya tiene el flujo visual y buena parte del MVP:
 
-- Login, registro, sesión demo y permisos de admin.
+- Login, registro, sesión demo y tres roles: admin técnico, admin operativo y jugador.
 - Pronósticos de Sevilla y Betis, tercer partido 1X2 y boleto único.
 - Bloqueo de edición después de enviar.
 - Cierre automático 1 hora antes y control manual del admin.
@@ -17,14 +17,11 @@ La app ya tiene el flujo visual y buena parte del MVP:
 
 Limitaciones principales:
 
-- Boletos, resultados, desempate y cierre ya se comparten via Supabase (P2.2). Pagos, avisos y
-  configuración siguen en `localStorage` hasta P2.3.
-- La autenticación ya puede usar Supabase (email + contraseña) si se configuran las variables de
-  entorno; sin ellas la app funciona en modo local con la cuenta demo.
+- Boletos, resultados, pagos, avisos, configuración y roles se comparten vía Supabase.
+- La autenticación usa Supabase (email + contraseña) si se configuran las variables de entorno; sin
+  ellas la app funciona en modo local con la cuenta demo.
 - La sincronización entre dispositivos funciona por Realtime y se refuerza al recuperar el foco.
-- El calendario solo guarda la jornada activa y el sync real no está probado.
-- El tercer partido elegido por el admin solo cambia en su navegador.
-- El bote se acumula en local; el reparto entre dispositivos necesita Supabase.
+- El calendario solo guarda la jornada activa y el sync real no está probado (P3).
 
 ---
 
@@ -138,8 +135,17 @@ de todos los dispositivos.
 - [x] Documentar la puesta en marcha de Supabase y el modelo de publishable keys.
 - [x] Decidir no importar los datos demo a Supabase: la porra real empieza vacía.
 
-**Cierre de P2:** los boletos, pagos y clasificaciones se comparten entre dispositivos. Pendiente de
-verificación con el proyecto Supabase real una vez aplicadas las cinco migraciones.
+### P2.5 — Roles y delegación
+
+- [x] Tres roles: `owner` (admin técnico), `admin` (operativo: pagos, avisos, resultados, cierre,
+      tercer partido y cuota) y `player`.
+- [x] El primer usuario registrado recibe `owner` automáticamente (`0006_roles.sql`).
+- [x] Panel **Roles y permisos** visible solo para `owner`, con protección para no quedarse sin
+      admin técnico.
+- [x] RLS: solo `owner` puede modificar perfiles/roles; `is_admin()` cubre a ambos administradores.
+
+**Cierre de P2:** los boletos, pagos, clasificaciones y roles se comparten entre dispositivos.
+Pendiente de verificación con el proyecto Supabase real una vez aplicadas las seis migraciones.
 
 **Criterio de cierre:** dos dispositivos ven el mismo boleto, el mismo estado de pago y la misma clasificación.
 

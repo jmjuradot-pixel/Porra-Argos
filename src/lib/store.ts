@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { refreshSession } from "./auth";
 import { hydrateConfig } from "./config";
 import { hydratePayments } from "./payments";
+import { hydrateProfiles } from "./roles";
 import { hydrateResults } from "./results";
 import { hydrateRoundControl } from "./round-control";
 import { hydrateTickets, hydrateThirdMatch } from "./shared-predictions";
@@ -31,6 +33,7 @@ async function loadAll(): Promise<void> {
     hydrateResults(),
     hydrateThirdMatch(),
     hydrateRoundControl(),
+    hydrateProfiles(),
     hydratePayments(),
   ]);
 }
@@ -48,6 +51,8 @@ async function handleRealtimeChange(table: string): Promise<void> {
     case "config":
       return hydrateConfig();
     case "profiles":
+      await Promise.allSettled([hydrateProfiles(), hydratePayments(), refreshSession()]);
+      return;
     case "payments":
     case "payment_notices":
       return hydratePayments();

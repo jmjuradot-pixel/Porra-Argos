@@ -1,6 +1,6 @@
 export type MatchStatus = "open" | "closed" | "live" | "finished";
 
-export type UserRole = "admin" | "player";
+export type UserRole = "owner" | "admin" | "player";
 
 export type SessionUser = {
   id: string;

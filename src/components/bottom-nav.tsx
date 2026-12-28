@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/hooks/use-session";
+import { canAccessAdmin } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import { Icon } from "./icon";
 
@@ -17,7 +18,7 @@ const items = [
 export function BottomNav() {
   const pathname = usePathname();
   const { session } = useSession();
-  const visibleItems = items.filter((item) => !item.adminOnly || session?.role === "admin");
+  const visibleItems = items.filter((item) => !item.adminOnly || canAccessAdmin(session));
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border-subtle bg-surface-base/92 pb-safe backdrop-blur-xl">

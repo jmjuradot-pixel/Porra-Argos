@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { useSession } from "@/hooks/use-session";
 import { demoCredentials, isDemoMode, loginUser, logoutUser, registerUser } from "@/lib/auth";
+import { ROLE_LABELS } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 type Mode = "login" | "register";
@@ -124,7 +125,7 @@ export function AuthView() {
                 <p className="truncate font-body-sm text-body-sm text-text-secondary">{session.email}</p>
               </div>
               <span className="rounded-full border border-border-subtle bg-surface-elevated px-2.5 py-1 font-label-badge text-[9px] uppercase tracking-[0.08em] text-text-secondary">
-                {session.role === "admin" ? "Admin" : "Jugador"}
+                {ROLE_LABELS[session.role]}
               </span>
             </div>
 

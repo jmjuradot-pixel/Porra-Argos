@@ -18,7 +18,7 @@ const DEMO_USER = {
   name: "Marta",
   email: "marta@porraargos.app",
   initials: "MA",
-  role: "admin" as UserRole,
+  role: "owner" as UserRole,
   createdAt: "2026-08-01T10:00:00.000Z",
 };
 
@@ -276,6 +276,52 @@ export async function initAuth(): Promise<void> {
   })();
 
   return initPromise;
+}
+
+/** Recarga el perfil del usuario actual (por ejemplo, tras un cambio de rol). */
+export async function refreshSession(): Promise<SessionUser | null> {
+  const supabase = getSupabase();
+
+  if (!supabase) {
+    return getSession();
+  }
+
+  const { data } = await supabase.auth.getUser();
+
+  if (!data.user) {
+    cachedSession = null;
+    notifySessionChange();
+    return null;
+  }
+
+  cachedSession = await loadProfile(data.user);
+  notifySessionChange();
+  return cachedSession;
+}
+
+/** Cambia el rol en modo local (demo). En Supabase lo gestiona RLS. */
+export function setLocalUserRole(userId: string, role: UserRole): boolean {
+  if (isSupabaseEnabled()) {
+    return false;
+  }
+
+  const users = readUsers();
+  const next = users.map((user) => (user.id === userId ? { ...user, role } : user));
+
+  if (next.length === users.length && !users.some((user) => user.id === userId)) {
+    return false;
+  }
+
+  writeUsers(next);
+
+  const current = readLocalSession();
+  if (current && current.id === userId) {
+    persistLocalSession({ ...current, role });
+  } else {
+    notifySessionChange();
+  }
+
+  return true;
 }
 
 /* -------------------------------------------------------------------------- */

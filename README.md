@@ -28,7 +28,7 @@ La app queda disponible en `http://localhost:3000`.
 
 - Email: `marta@porraargos.app`
 - Contraseña: `argos2026`
-- La cuenta demo tiene rol de administradora.
+- La cuenta demo tiene rol de admin técnico (`owner`).
 
 También puedes usar el botón **Probar con cuenta demo** desde la pantalla de acceso.
 
@@ -142,13 +142,18 @@ hacen con email + contraseña contra tu proyecto, y el botón demo desaparece.
    funcionando como respaldo.
 
 3. En el **SQL Editor** ejecuta, en orden, los ficheros de `supabase/migrations/`:
-   `0001_auth.sql`, `0002_game.sql`, `0003_money.sql`, `0004_realtime.sql` y `0005_grants.sql`.
-4. Registra tu cuenta desde la pantalla de acceso.
-5. Nombra al primer administrador con:
+   `0001_auth.sql`, `0002_game.sql`, `0003_money.sql`, `0004_realtime.sql`, `0005_grants.sql` y
+   `0006_roles.sql`.
+4. Regístrate desde la pantalla de acceso: **el primer usuario se convierte automáticamente en
+   admin técnico** (`owner`).
+5. En **Admin → Roles y permisos** designa al admin operativo (`admin`) y cambia roles cuando haga
+   falta. Solo el admin técnico puede cambiar roles; ambos administradores también juegan.
 
-   ```sql
-   update public.profiles set role = 'admin' where email = 'tu@email.com';
-   ```
+Si ya había cuentas creadas antes de aplicar `0006_roles.sql`, puedes ascender a tu cuenta con:
+
+```sql
+update public.profiles set role = 'owner' where email = 'tu@email.com';
+```
 
 En PowerShell:
 

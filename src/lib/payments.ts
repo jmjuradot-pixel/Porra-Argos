@@ -1,6 +1,7 @@
 import { listUsers } from "./auth";
 import { paymentBlockCents } from "./config";
 import { members } from "./mock-data";
+import { getProfiles, hydrateProfiles } from "./roles";
 import { getSupabase, isSupabaseEnabled } from "./supabase";
 import type {
   MemberPayment,
@@ -14,8 +15,6 @@ export const PAYMENT_FEE_CENTS = 1000;
 
 const ROSTER_KEY = "porra-argos:payments:roster";
 const NOTICE_KEY = "porra-argos:payments:notice";
-
-type ProfileRow = { id: string; name: string; initials: string };
 
 type PaymentRow = {
   id: string;
@@ -35,7 +34,6 @@ type NoticeRow = {
   active: boolean;
 };
 
-let profilesCache: ProfileRow[] | null = null;
 let paymentsCache: PaymentRow[] | null = null;
 let noticeCache: PaymentNotice | null = null;
 
@@ -70,8 +68,8 @@ export async function hydratePayments(): Promise<void> {
     return;
   }
 
-  const [profilesResult, paymentsResult, noticesResult] = await Promise.all([
-    supabase.from("profiles").select("id, name, initials"),
+  const [, paymentsResult, noticesResult] = await Promise.all([
+    hydrateProfiles(),
     supabase.from("payments").select("*"),
     supabase
       .from("payment_notices")
@@ -80,12 +78,6 @@ export async function hydratePayments(): Promise<void> {
       .order("requested_at", { ascending: false })
       .limit(1),
   ]);
-
-  if (!profilesResult.error) {
-    profilesCache = (profilesResult.data ?? []) as ProfileRow[];
-  } else {
-    console.warn("[supabase] No se pudo cargar la lista de jugadores:", profilesResult.error.message);
-  }
 
   if (!paymentsResult.error) {
     paymentsCache = (paymentsResult.data ?? []) as PaymentRow[];
@@ -115,7 +107,7 @@ function remoteRoster(): MemberPayment[] {
   const notice = getPaymentNotice();
   const blockCents = paymentBlockCents();
 
-  return (profilesCache ?? []).map((profile) => {
+  return getProfiles().map((profile) => {
     const row = (paymentsCache ?? []).find((payment) => payment.user_id === profile.id);
     const status: PaymentStatus = row?.status ?? "pending";
 
