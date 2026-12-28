@@ -218,11 +218,16 @@ async function loadProfile(user: SupabaseUser): Promise<SessionUser> {
     return fallback;
   }
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .select("id, name, email, initials, role")
     .eq("id", user.id)
     .maybeSingle();
+
+  if (error) {
+    console.warn("[supabase] No se pudo cargar el perfil:", error.message);
+    return fallback;
+  }
 
   if (!data) {
     return fallback;
