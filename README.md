@@ -142,7 +142,7 @@ hacen con email + contraseña contra tu proyecto, y el botón demo desaparece.
    funcionando como respaldo.
 
 3. En el **SQL Editor** ejecuta, en orden, los ficheros de `supabase/migrations/`:
-   `0001_auth.sql`, `0002_game.sql`, `0003_money.sql` y `0004_realtime.sql`.
+   `0001_auth.sql`, `0002_game.sql`, `0003_money.sql`, `0004_realtime.sql` y `0005_grants.sql`.
 4. Registra tu cuenta desde la pantalla de acceso.
 5. Nombra al primer administrador con:
 

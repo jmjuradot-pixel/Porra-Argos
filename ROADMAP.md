@@ -139,7 +139,7 @@ de todos los dispositivos.
 - [x] Decidir no importar los datos demo a Supabase: la porra real empieza vacía.
 
 **Cierre de P2:** los boletos, pagos y clasificaciones se comparten entre dispositivos. Pendiente de
-verificación con el proyecto Supabase real una vez aplicadas las cuatro migraciones.
+verificación con el proyecto Supabase real una vez aplicadas las cinco migraciones.
 
 **Criterio de cierre:** dos dispositivos ven el mismo boleto, el mismo estado de pago y la misma clasificación.
 
