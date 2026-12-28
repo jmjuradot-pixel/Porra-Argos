@@ -1,11 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { refreshSession } from "./auth";
+import { getSession, refreshSession } from "./auth";
 import { hydrateConfig } from "./config";
+import { syncLiveFixtures } from "./live-fixtures";
 import { hydratePayments } from "./payments";
 import { hydrateProfiles } from "./roles";
 import { hydrateResults } from "./results";
+import { canAccessAdmin } from "./roles";
 import { hydrateRoundControl } from "./round-control";
 import { hydrateTickets, hydrateThirdMatch } from "./shared-predictions";
+import { importFinishedResults } from "./sync-results";
 import { getSupabase, isSupabaseEnabled } from "./supabase";
 
 export const STORE_EVENT = "porra-argos:store-change";
@@ -27,15 +30,26 @@ let subscribed = false;
 let realtimeSubscribed = false;
 
 async function loadAll(): Promise<void> {
-  await Promise.allSettled([
-    hydrateConfig(),
-    hydrateTickets(),
-    hydrateResults(),
-    hydrateThirdMatch(),
-    hydrateRoundControl(),
-    hydrateProfiles(),
-    hydratePayments(),
+  await Promise.all([
+    syncLiveFixtures(),
+    Promise.allSettled([
+      hydrateConfig(),
+      hydrateTickets(),
+      hydrateResults(),
+      hydrateThirdMatch(),
+      hydrateRoundControl(),
+      hydrateProfiles(),
+      hydratePayments(),
+    ]),
   ]);
+}
+
+async function syncFinishedResultsIfAdmin(): Promise<void> {
+  if (canAccessAdmin(getSession())) {
+    await importFinishedResults().catch((error) => {
+      console.warn("[sync-results] No se pudieron importar los resultados:", error);
+    });
+  }
 }
 
 async function handleRealtimeChange(table: string): Promise<void> {
@@ -74,9 +88,11 @@ function subscribeRefresh() {
     }
 
     refreshing = true;
-    void loadAll().finally(() => {
-      refreshing = false;
-    });
+    void loadAll()
+      .then(syncFinishedResultsIfAdmin)
+      .finally(() => {
+        refreshing = false;
+      });
   };
 
   window.addEventListener("focus", refresh);
@@ -127,6 +143,7 @@ export async function initStore(): Promise<void> {
 
   initPromise = (async () => {
     await loadAll();
+    await syncFinishedResultsIfAdmin();
     subscribeRefresh();
     subscribeRealtime(supabase);
     window.dispatchEvent(new Event(STORE_EVENT));

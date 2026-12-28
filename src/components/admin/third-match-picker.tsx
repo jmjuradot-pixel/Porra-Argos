@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icon";
 import { Toast } from "@/components/toast";
+import { useFixturesVersion } from "@/hooks/use-fixtures-version";
 import { useThirdMatch } from "@/hooks/use-third-match";
 import { extraMatches } from "@/lib/mock-data";
 import { setSelectedThirdMatch } from "@/lib/shared-predictions";
 import { cn } from "@/lib/utils";
 
 export function ThirdMatchPicker() {
+  useFixturesVersion();
   const selected = useThirdMatch();
   const [choice, setChoice] = useState(selected.id);
   const [toast, setToast] = useState<string | null>(null);

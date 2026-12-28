@@ -1,8 +1,17 @@
-import { getActiveRound, getExtraMatches } from "./fixtures";
+import { FIXTURES_EVENT, getActiveRound, getExtraMatches } from "./fixtures";
 import type { MemberPayment } from "./types";
 
-export const currentRound = getActiveRound();
-export const extraMatches = getExtraMatches();
+// Enlaces vivos: cuando /api/fixtures actualiza la jornada, estas constantes
+// se recalculan y los componentes que las leen muestran el calendario real.
+export let currentRound = getActiveRound();
+export let extraMatches = getExtraMatches();
+
+if (typeof window !== "undefined") {
+  window.addEventListener(FIXTURES_EVENT, () => {
+    currentRound = getActiveRound();
+    extraMatches = getExtraMatches();
+  });
+}
 
 export const organizer = {
   name: "Organizador",

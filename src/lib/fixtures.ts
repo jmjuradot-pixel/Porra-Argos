@@ -12,8 +12,38 @@ import type {
   Team,
 } from "./types";
 
-const data = fixturesJson as FixturesData;
+export const FIXTURES_EVENT = "porra-argos:fixtures-change";
+
+let data: FixturesData = fixturesJson as FixturesData;
 const overrides = overridesJson as Record<string, string>;
+
+export function getFixturesData(): FixturesData {
+  return data;
+}
+
+/**
+ * Sustituye el calendario en memoria por el devuelto por /api/fixtures.
+ * En modo local no se llama: el demo sigue usando el fichero semilla.
+ */
+export function hydrateFixtures(next: FixturesData): boolean {
+  if (!next || !Array.isArray(next.matches) || !next.matches.length) {
+    return false;
+  }
+
+  const changed =
+    data.source !== next.source ||
+    data.activeRound !== next.activeRound ||
+    data.season !== next.season ||
+    JSON.stringify(data.matches) !== JSON.stringify(next.matches);
+
+  data = next;
+
+  if (changed && typeof window !== "undefined") {
+    window.dispatchEvent(new Event(FIXTURES_EVENT));
+  }
+
+  return changed;
+}
 
 const MAIN_TLAS = new Set(["SEV", "BET"]);
 const THIRD_MATCH_PRIORITY = [

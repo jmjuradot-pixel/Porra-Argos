@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { Toast } from "@/components/toast";
 import { ScoreStepper } from "@/components/jornada/score-stepper";
+import { useFixturesVersion } from "@/hooks/use-fixtures-version";
 import { useSession } from "@/hooks/use-session";
 import { useStandings } from "@/hooks/use-standings";
 import { useThirdMatch } from "@/hooks/use-third-match";
@@ -16,6 +17,7 @@ import {
 } from "@/lib/results";
 import { rankTickets } from "@/lib/scoring";
 import { getTickets, TICKETS_EVENT } from "@/lib/shared-predictions";
+import { importFinishedResults } from "@/lib/sync-results";
 import type { PredictionTicket, RoundResult, ThirdPick } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -39,12 +41,14 @@ function initialResult(roundNumber: number): RoundResult {
 }
 
 export function ResultsPanel() {
+  useFixturesVersion();
   const { session } = useSession();
   const thirdMatch = useThirdMatch();
   const { activeRound } = useStandings();
   const [result, setResult] = useState<RoundResult>(() => initialResult(activeRound));
   const [tickets, setTickets] = useState<PredictionTicket[]>(() => getTickets());
   const [saving, setSaving] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -130,6 +134,29 @@ export function ResultsPanel() {
       showToast("Resultado eliminado");
     } catch {
       showToast("No se pudo borrar el resultado. Inténtalo de nuevo.");
+    }
+  };
+
+  const handleSyncLaLiga = async () => {
+    if (syncing) {
+      return;
+    }
+
+    setSyncing(true);
+
+    try {
+      const { checked, updated } = await importFinishedResults();
+      showToast(
+        updated > 0
+          ? `${updated} resultado${updated === 1 ? "" : "s"} importado${updated === 1 ? "" : "s"} de LaLiga`
+          : checked > 0
+            ? "Los resultados de LaLiga ya están al día"
+            : "Aún no hay resultados terminados para jornadas con boletos"
+      );
+    } catch {
+      showToast("No se pudo sincronizar con LaLiga. Inténtalo de nuevo.");
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -313,6 +340,16 @@ export function ResultsPanel() {
           </button>
         ) : null}
       </div>
+
+      <button
+        className="mt-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-primary/25 bg-primary/5 font-label-md text-label-md text-primary transition-colors disabled:opacity-40"
+        disabled={syncing}
+        onClick={handleSyncLaLiga}
+        type="button"
+      >
+        <Icon className="text-[16px]" name="sync" />
+        {syncing ? "Sincronizando con LaLiga…" : "Importar resultados de LaLiga"}
+      </button>
 
       <p className="mt-2 flex items-start gap-1.5 font-body-sm text-[10px] text-text-tertiary">
         <Icon className="mt-0.5 text-[13px]" name="info" />

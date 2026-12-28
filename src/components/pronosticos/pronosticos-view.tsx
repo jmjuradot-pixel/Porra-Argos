@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
+import { useFixturesVersion } from "@/hooks/use-fixtures-version";
 import { useSession } from "@/hooks/use-session";
 import { useStandings } from "@/hooks/use-standings";
 import { useThirdMatch } from "@/hooks/use-third-match";
@@ -49,6 +50,7 @@ function ScorePair({ ticket }: { ticket: PredictionTicket }) {
 }
 
 export function PronosticosView() {
+  useFixturesVersion();
   const { session } = useSession();
   const thirdMatch = useThirdMatch();
   const { roundData, winner } = useStandings();

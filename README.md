@@ -155,7 +155,27 @@ Si ya había cuentas creadas antes de aplicar `0006_roles.sql`, puedes ascender 
 update public.profiles set role = 'owner' where email = 'tu@email.com';
 ```
 
-En PowerShell:
+## Calendario y resultados reales (P3)
+
+Añade **solo en el servidor** (`.env.local` y Vercel → Settings → Environment Variables):
+
+| Variable | Uso |
+|---|---|
+| `FOOTBALL_DATA_API_KEY` | Token de [football-data.org](https://www.football-data.org/) (LaLiga, `PD`). Sin prefijo `NEXT_PUBLIC_`: nunca se expone al navegador. |
+| `FOOTBALL_DATA_SEASON` | Temporada, p. ej. `2026` (por defecto se calcula según la fecha). |
+
+Con esa clave:
+
+- `GET /api/fixtures` devuelve **todas las jornadas** de LaLiga con marcadores y calcula la jornada
+  activa (la primera con algún partido sin terminar). Se cachea 15 minutos en Vercel.
+- El cliente en modo Supabase carga ese calendario al entrar y al recuperar el foco: la jornada,
+  los partidos del Sevilla/Betis, el cierre automático y el tercer partido se actualizan solos.
+- Cuando un administrador entra (o pulsa **Importar resultados de LaLiga** en Admin → Resultados),
+  se importan a `results` los marcadores terminados de las jornadas con boletos. Los puntos se
+  recalculan al instante y llegan a todos los móviles por Realtime.
+- `vercel.json` programa `GET /api/cron/fixtures` cada 6 horas para mantener la caché caliente.
+
+Para generar una copia local de la temporada completa:
 
 ```powershell
 $env:FOOTBALL_DATA_API_KEY="tu_clave"
@@ -163,19 +183,22 @@ $env:FOOTBALL_DATA_SEASON="2026"
 npm run sync-fixtures
 ```
 
+El resultado se escribe en `src/data/fixtures-live.json` (gitignored), sin tocar el calendario
+semilla que usan el modo demo y el smoke test.
+
 ## Estructura
 
 ```text
 src/
   app/                 Rutas de Next.js
   components/          UI por dominio
-  data/                Calendario y overrides versionados
+  data/                Calendario semilla y overrides versionados
   hooks/               Sesión, pagos, cierre y tercer partido
   lib/                 Dominio, almacenamiento y utilidades
 supabase/
   migrations/          Esquema SQL y políticas RLS para Supabase
 scripts/
-  sync-fixtures.mjs    Sincronización con football-data.org
+  sync-fixtures.mjs    Copia local de la temporada desde football-data.org
   smoke.mjs            Smoke test headless
 ```
 

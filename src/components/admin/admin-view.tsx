@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { Toast } from "@/components/toast";
+import { useFixturesVersion } from "@/hooks/use-fixtures-version";
 import { usePayments } from "@/hooks/use-payments";
 import { useSession } from "@/hooks/use-session";
 import { currentRound } from "@/lib/mock-data";
@@ -19,6 +20,7 @@ import { RoundControlPanel } from "./round-control-panel";
 import { ThirdMatchPicker } from "./third-match-picker";
 
 export function AdminView() {
+  useFixturesVersion();
   const { roster, notice } = usePayments();
   const { session } = useSession();
   const [toast, setToast] = useState<string | null>(null);

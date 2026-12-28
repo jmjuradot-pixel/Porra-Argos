@@ -155,15 +155,20 @@ Pendiente de verificación con el proyecto Supabase real una vez aplicadas las s
 
 Objetivo: que la jornada y los resultados se actualicen sin trabajo manual.
 
-- [ ] Configurar `FOOTBALL_DATA_API_KEY`.
-- [ ] Probar el sync real con LaLiga.
-- [ ] Guardar todas las jornadas, no solo la activa.
-- [ ] Importar resultados terminados.
-- [ ] Recalcular puntos cuando llegue un resultado.
-- [ ] Compartir el override del tercer partido desde el backend.
-- [ ] Ejecutar sync y recálculo de forma programada.
+- [x] Configurar `FOOTBALL_DATA_API_KEY` (secreto de servidor, nunca `NEXT_PUBLIC_`).
+- [x] Probar el sync real con LaLiga (`380` partidos de `38` jornadas, temporada 2026).
+- [x] Guardar todas las jornadas, no solo la activa (`/api/fixtures` + `lib/football-data.ts`).
+- [x] Importar resultados terminados a `results` (automático al entrar un admin o desde el botón
+      **Importar resultados de LaLiga**).
+- [x] Recalcular puntos cuando llega un resultado (derivado de `results` + Realtime).
+- [x] Compartir el override del tercer partido desde Supabase (`third_match_overrides`, P2.2).
+- [x] Ejecutar sync del calendario de forma programada (`vercel.json` → `/api/cron/fixtures`).
 
 **Criterio de cierre:** la próxima jornada aparece sola y los resultados se incorporan sin editar ficheros.
+
+Nota: la importación automática sin intervención de un admin requeriría una clave secreta de
+Supabase en el servidor; se ha preferido mantener la política de solo publishable key y usar la
+sesión del administrador (RLS) + Realtime.
 
 ---
 

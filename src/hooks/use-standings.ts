@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useConfig } from "./use-config";
 import { usePayments } from "./use-payments";
 import { useSession } from "./use-session";
-import { getActiveRoundNumber } from "@/lib/fixtures";
+import { FIXTURES_EVENT, getActiveRoundNumber } from "@/lib/fixtures";
 import { buildLedger, computePot } from "@/lib/pot";
 import { getResults, RESULTS_EVENT, type ResultsMap } from "@/lib/results";
 import { TICKETS_EVENT } from "@/lib/shared-predictions";
@@ -35,11 +35,13 @@ export function useStandings() {
     sync();
     window.addEventListener(RESULTS_EVENT, sync);
     window.addEventListener(TICKETS_EVENT, sync);
+    window.addEventListener(FIXTURES_EVENT, sync);
     window.addEventListener("storage", sync);
 
     return () => {
       window.removeEventListener(RESULTS_EVENT, sync);
       window.removeEventListener(TICKETS_EVENT, sync);
+      window.removeEventListener(FIXTURES_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);

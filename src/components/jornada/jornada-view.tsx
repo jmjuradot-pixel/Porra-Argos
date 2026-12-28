@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Toast } from "@/components/toast";
 import { Icon } from "@/components/icon";
+import { useFixturesVersion } from "@/hooks/use-fixtures-version";
 import { useRoundControl } from "@/hooks/use-round-control";
 import { useSession } from "@/hooks/use-session";
 import { useThirdMatch } from "@/hooks/use-third-match";
+import { FIXTURES_EVENT } from "@/lib/fixtures";
 import { currentRound, extraMatches } from "@/lib/mock-data";
 import { formatRoundDeadline } from "@/lib/round-control";
 import { findDuplicate, getTickets, saveTicket, TICKETS_EVENT } from "@/lib/shared-predictions";
@@ -19,8 +21,6 @@ import { SaveBar } from "./save-bar";
 import { ThirdMatchCard } from "./third-match-card";
 
 type Scores = Record<string, { home: number; away: number }>;
-
-const STORAGE_PREFIX = `porra-argos:jornada-${currentRound.number}`;
 
 function sanitizeScores(scores: Scores): Scores {
   return Object.fromEntries(
@@ -38,17 +38,22 @@ function sanitizeScores(scores: Scores): Scores {
   );
 }
 
-const initialScores: Scores = sanitizeScores(
-  Object.fromEntries(currentRound.matches.map((match) => [match.id, { ...match.prediction }]))
-);
-
-function draftKey(userId: string) {
-  return `${STORAGE_PREFIX}:${userId}`;
+function initialScores(): Scores {
+  return sanitizeScores(
+    Object.fromEntries(currentRound.matches.map((match) => [match.id, { ...match.prediction }]))
+  );
 }
 
-function readDraft(userId: string): { scores: Scores; joker: string; thirdPick: ThirdPick | null } | null {
+function draftKey(round: number, userId: string) {
+  return `porra-argos:jornada-${round}:${userId}`;
+}
+
+function readDraft(
+  round: number,
+  userId: string
+): { scores: Scores; joker: string; thirdPick: ThirdPick | null } | null {
   try {
-    const raw = window.localStorage.getItem(draftKey(userId));
+    const raw = window.localStorage.getItem(draftKey(round, userId));
 
     if (!raw) {
       return null;
@@ -76,9 +81,11 @@ function readDraft(userId: string): { scores: Scores; joker: string; thirdPick: 
 }
 
 export function JornadaView() {
+  useFixturesVersion();
   const { session } = useSession();
   const thirdMatch = useThirdMatch();
   const roundControl = useRoundControl();
+  const roundNumber = currentRound.number;
   const [scores, setScores] = useState<Scores>(initialScores);
   const [savedScores, setSavedScores] = useState<Scores>(initialScores);
   const [joker, setJoker] = useState(currentRound.matches[0]?.id ?? "");
@@ -117,7 +124,7 @@ export function JornadaView() {
 
     const load = () => {
       const ownTicket = getTickets().find((ticket) => ticket.userId === session.id);
-      const stored = readDraft(session.id);
+      const stored = readDraft(roundNumber, session.id);
 
       if (ownTicket) {
         setSavedScores(ownTicket.scores);
@@ -134,6 +141,17 @@ export function JornadaView() {
         setJoker(stored.joker);
         setThirdPick(stored.thirdPick);
         setLastSavedAt("recuperado");
+      } else {
+        const fresh = initialScores();
+        setScores(fresh);
+        setSavedScores(fresh);
+        setJoker(currentRound.matches[0]?.id ?? "");
+        setSavedJoker(currentRound.matches[0]?.id ?? "");
+        setThirdPick(null);
+        setSavedThirdPick(null);
+        setSavedThirdMatchId("");
+        setHasSaved(false);
+        setLastSavedAt("—");
       }
 
       setReady(true);
@@ -142,11 +160,13 @@ export function JornadaView() {
     load();
     // En modo Supabase los boletos llegan de forma asíncrona.
     window.addEventListener(TICKETS_EVENT, load);
+    window.addEventListener(FIXTURES_EVENT, load);
 
     return () => {
       window.removeEventListener(TICKETS_EVENT, load);
+      window.removeEventListener(FIXTURES_EVENT, load);
     };
-  }, [session]);
+  }, [roundNumber, session]);
 
   useEffect(() => {
     const update = () => {
@@ -194,10 +214,10 @@ export function JornadaView() {
     }
 
     window.localStorage.setItem(
-      draftKey(session.id),
+      draftKey(roundNumber, session.id),
       JSON.stringify({ scores, joker, thirdPick })
     );
-  }, [joker, ready, scores, session, thirdPick]);
+  }, [joker, ready, roundNumber, scores, session, thirdPick]);
 
   useEffect(() => {
     setFormError(null);

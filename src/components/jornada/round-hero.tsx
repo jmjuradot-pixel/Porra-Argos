@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/icon";
+import { useFixturesVersion } from "@/hooks/use-fixtures-version";
 import { useStandings } from "@/hooks/use-standings";
 import { currentRound } from "@/lib/mock-data";
 import { formatEuro } from "@/lib/utils";
@@ -14,6 +15,7 @@ export function RoundHero({
   open: boolean;
   lockLabel: string;
 }) {
+  useFixturesVersion();
   const { pot } = useStandings();
 
   return (

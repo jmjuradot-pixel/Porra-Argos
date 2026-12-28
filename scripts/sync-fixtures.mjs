@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 const API_URL = "https://api.football-data.org/v4/competitions/PD/matches";
 const FINISHED_STATUSES = new Set(["FINISHED", "AWARDED"]);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outputPath = path.join(root, "src", "data", "fixtures.json");
 
 function fail(message) {
   console.error(`[sync-fixtures] ${message}`);
@@ -42,15 +41,26 @@ function cleanMatch(match) {
   };
 }
 
-function isRoundFinished(matches) {
-  return matches.every((match) => FINISHED_STATUSES.has(match.status));
+function isFinished(match) {
+  return (
+    FINISHED_STATUSES.has(match.status) &&
+    Number.isFinite(match.score.home) &&
+    Number.isFinite(match.score.away)
+  );
 }
 
 async function main() {
+  const args = process.argv.slice(2);
+  const outFlag = args.indexOf("--out");
+  const outputPath =
+    outFlag >= 0 && args[outFlag + 1]
+      ? path.resolve(args[outFlag + 1])
+      : path.join(root, "src", "data", "fixtures-live.json");
+
   const apiKey = process.env.FOOTBALL_DATA_API_KEY;
 
   if (!apiKey) {
-    fail("Falta FOOTBALL_DATA_API_KEY. Configúrala como secreto de GitHub o variable local.");
+    fail("Falta FOOTBALL_DATA_API_KEY. Configúrala en .env.local o en el entorno.");
   }
 
   const now = new Date();
@@ -70,9 +80,14 @@ async function main() {
   }
 
   const payload = await response.json();
-  const matches = Array.isArray(payload.matches)
-    ? payload.matches.filter((match) => cleanTeam(match.homeTeam) && cleanTeam(match.awayTeam))
-    : [];
+  const matches = (Array.isArray(payload.matches) ? payload.matches : [])
+    .map(cleanMatch)
+    .filter((match) => match.home && match.away && Number.isInteger(match.matchday))
+    .sort(
+      (left, right) =>
+        left.matchday - right.matchday ||
+        new Date(left.utcDate).getTime() - new Date(right.utcDate).getTime()
+    );
 
   if (!matches.length) {
     fail(`No hay partidos para la temporada ${season}.`);
@@ -81,10 +96,6 @@ async function main() {
   const byMatchday = new Map();
 
   for (const match of matches) {
-    if (!Number.isInteger(match.matchday)) {
-      continue;
-    }
-
     const round = byMatchday.get(match.matchday) ?? [];
     round.push(match);
     byMatchday.set(match.matchday, round);
@@ -92,22 +103,16 @@ async function main() {
 
   const matchdays = [...byMatchday.keys()].sort((left, right) => left - right);
   const activeRound =
-    matchdays.find((matchday) => !isRoundFinished(byMatchday.get(matchday))) ??
+    matchdays.find((matchday) => (byMatchday.get(matchday) ?? []).some((match) => !isFinished(match))) ??
     matchdays[matchdays.length - 1];
-  const activeMatches = byMatchday.get(activeRound) ?? [];
 
   const nextData = {
     source: "football-data.org",
-    competition: {
-      code: "PD",
-      name: "LaLiga",
-    },
+    competition: { code: "PD", name: "LaLiga" },
     season: Number(season),
     activeRound,
     updatedAt: new Date().toISOString(),
-    matches: activeMatches
-      .map(cleanMatch)
-      .sort((left, right) => new Date(left.utcDate).getTime() - new Date(right.utcDate).getTime()),
+    matches,
   };
 
   let previousData = null;
@@ -122,13 +127,13 @@ async function main() {
     previousData?.activeRound === nextData.activeRound &&
     JSON.stringify(previousData.matches) === JSON.stringify(nextData.matches)
   ) {
-    console.log(`[sync-fixtures] Jornada ${activeRound} sin cambios.`);
+    console.log(`[sync-fixtures] Temporada ${season} sin cambios (jornada activa ${activeRound}).`);
     return;
   }
 
   await writeFile(outputPath, `${JSON.stringify(nextData, null, 2)}\n`, "utf8");
   console.log(
-    `[sync-fixtures] Jornada ${activeRound}: ${nextData.matches.length} partidos sincronizados.`
+    `[sync-fixtures] ${matches.length} partidos de ${matchdays.length} jornadas sincronizados en ${path.relative(root, outputPath)} (activa: ${activeRound}).`
   );
 }
 
