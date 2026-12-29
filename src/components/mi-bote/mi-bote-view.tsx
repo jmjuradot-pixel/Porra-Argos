@@ -1,4 +1,5 @@
 import { formatSeasonLabel } from "@/lib/fixtures";
+import { RemindersPanel } from "@/components/reminders-panel";
 import { BoteSummary } from "./bote-summary";
 import { LedgerList } from "./ledger-list";
 import { PaymentCard } from "./payment-card";
@@ -31,6 +32,10 @@ export function MiBoteView() {
 
       <div className="mt-6">
         <LedgerList />
+      </div>
+
+      <div className="mt-6">
+        <RemindersPanel />
       </div>
 
       <p className="mt-4 text-center font-body-sm text-[10px] text-text-tertiary">

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession } from "@/hooks/use-session";
@@ -109,6 +110,15 @@ export function Header({ subtitle }: { subtitle: string }) {
             </div>
 
             <div className="border-t border-border-subtle pt-2">
+              <Link
+                className="flex h-10 w-full items-center gap-2 rounded-xl px-2 font-label-md text-label-md text-text-primary transition-colors hover:bg-surface-elevated"
+                href="/mi-bote#recordatorios"
+                onClick={() => setMenuOpen(false)}
+                role="menuitem"
+              >
+                <Icon className="text-[18px] text-primary" name="notifications" />
+                Recordatorios
+              </Link>
               <button
                 className="flex h-10 w-full items-center gap-2 rounded-xl px-2 font-label-md text-label-md text-text-primary transition-colors hover:bg-surface-elevated disabled:opacity-50"
                 disabled={closing}

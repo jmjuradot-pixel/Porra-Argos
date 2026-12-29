@@ -7,6 +7,7 @@ import { formatSeasonLabel } from "@/lib/fixtures";
 import { cn } from "@/lib/utils";
 import { MedalsGrid } from "./medals-grid";
 import { Podium } from "./podium";
+import { ShareInfographicButton } from "./share-infographic-button";
 import { RoundKingCard } from "./round-king-card";
 import { StandingsList } from "./standings-list";
 
@@ -14,7 +15,7 @@ type Tab = "general" | "jornada";
 
 export function ClasificacionView() {
   const [tab, setTab] = useState<Tab>("general");
-  const { activeRound, generalStandings, medals, roundStandings, winner } = useStandings();
+  const { activeRound, generalStandings, medals, pot, roundStandings, winner } = useStandings();
 
   const tabs: Array<{ id: Tab; label: string; icon: string }> = [
     { id: "general", label: "General", icon: "leaderboard" },
@@ -34,11 +35,14 @@ export function ClasificacionView() {
             Temporada {seasonLabel} · Jornada {activeRound}
           </p>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-card px-3 py-1.5">
-          <Icon className="text-[14px] text-primary" name="groups" />
-          <span className="font-label-md text-label-md text-text-secondary">
-            {players} {players === 1 ? "jugador" : "jugadores"}
-          </span>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-card px-3 py-1.5">
+            <Icon className="text-[14px] text-primary" name="groups" />
+            <span className="font-label-md text-label-md text-text-secondary">
+              {players} {players === 1 ? "jugador" : "jugadores"}
+            </span>
+          </div>
+          <ShareInfographicButton potCents={pot.prizeCents} standings={generalStandings} />
         </div>
       </div>
 

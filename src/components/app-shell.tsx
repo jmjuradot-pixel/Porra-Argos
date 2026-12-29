@@ -9,6 +9,7 @@ import { BottomNav } from "./bottom-nav";
 import { DataStore } from "./data-store";
 import { Header } from "./header";
 import { PaymentNoticeBanner } from "./payment-notice-banner";
+import { ReminderScheduler } from "./reminder-scheduler";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -47,6 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <DataStore />
+      <ReminderScheduler />
       <Header subtitle={meta.subtitle} />
       <main className="mx-auto w-full max-w-[480px] flex-1 px-margin pb-[calc(10rem+env(safe-area-inset-bottom,0px))] pt-[calc(5rem+env(safe-area-inset-top,0px))]">
         <PaymentNoticeBanner />
