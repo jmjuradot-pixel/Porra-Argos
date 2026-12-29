@@ -2,6 +2,7 @@ import { Icon } from "@/components/icon";
 import { formatEuro } from "@/lib/utils";
 
 type AdminSummaryProps = {
+  roundNumber: number;
   collectedCents: number;
   totalCents: number;
   paidCount: number;
@@ -10,6 +11,7 @@ type AdminSummaryProps = {
 };
 
 export function AdminSummary({
+  roundNumber,
   collectedCents,
   totalCents,
   paidCount,
@@ -31,7 +33,7 @@ export function AdminSummary({
               </span>
             </div>
             <span className="rounded-full border border-border-subtle bg-surface-elevated px-2.5 py-1 font-label-badge text-[9px] uppercase tracking-[0.08em] text-text-secondary">
-              Jornada 10
+              Jornada {roundNumber}
             </span>
           </div>
 

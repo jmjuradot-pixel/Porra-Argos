@@ -80,6 +80,7 @@ export function AdminView() {
       </div>
 
       <AdminSummary
+        roundNumber={currentRound.number}
         collectedCents={totals.collectedCents}
         paidCount={totals.paidCount}
         participants={roster.length}
