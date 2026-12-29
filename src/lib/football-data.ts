@@ -143,7 +143,7 @@ export async function fetchSeasonData(options?: {
     throw new Error("Falta FOOTBALL_DATA_API_KEY");
   }
 
-  const season = options?.season ?? process.env.FOOTBALL_DATA_SEASON ?? currentFootballSeason();
+  const season = options?.season || process.env.FOOTBALL_DATA_SEASON || currentFootballSeason();
   const url = `${API_URL}?season=${encodeURIComponent(String(season))}`;
   const response = await fetch(url, {
     headers: {
