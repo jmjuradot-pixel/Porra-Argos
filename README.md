@@ -188,6 +188,23 @@ npm run sync-fixtures
 El resultado se escribe en `src/data/fixtures-live.json` (gitignored), sin tocar el calendario
 semilla que usan el modo demo y el smoke test.
 
+## Instalación, recordatorios y diagnóstico (P4)
+
+- **PWA instalable en Android y iPhone**: `manifest.webmanifest` (iconos PNG 192/512 `any` y
+  `maskable`, `display: standalone`, accesos directos), `apple-touch-icon.png` (180×180), metas
+  `apple-mobile-web-app-capable` / `mobile-web-app-capable`, HTTPS y `public/sw.js` con
+  `fetch` y `notificationclick`. En Android, Chrome ofrece «Instalar aplicación»; en iPhone,
+  Safari → Compartir → «Añadir a pantalla de inicio».
+- **Recordatorios** (`Mi Bote → Recordatorios`): avisos del navegador antes del cierre de
+  pronósticos (2 h o 24 h) y cuando se publica una cuota. Se activan con consentimiento del
+  usuario y se guardan por cuenta en ese dispositivo. En iOS requieren tener la PWA instalada
+  (iOS 16.4+); son avisos locales, no push remoto.
+- **Infografía** (`Clasificación → Compartir`): genera un PNG 1080×1350 con podio, tabla y bote;
+  usa `navigator.share` si el móvil lo admite y si no descarga la imagen.
+- **Monitorización**: `GET /api/health` devuelve el estado y si Supabase y football-data.org están
+  configurados (sin exponer secretos), y `Admin → Diagnóstico` muestra el estado del calendario y
+  el registro local de errores del navegador con opción de copiar un informe.
+
 ## Estructura
 
 ```text

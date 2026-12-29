@@ -15,13 +15,13 @@ La app ya tiene el flujo visual y buena parte del MVP:
 - Bote acumulativo y premios reales calculados desde los pagos.
 - Logo y PWA.
 
-Limitaciones principales:
+Estado de despliegue:
 
 - Boletos, resultados, pagos, avisos, configuración y roles se comparten vía Supabase.
 - La autenticación usa Supabase (email + contraseña) si se configuran las variables de entorno; sin
   ellas la app funciona en modo local con la cuenta demo.
 - La sincronización entre dispositivos funciona por Realtime y se refuerza al recuperar el foco.
-- El calendario solo guarda la jornada activa y el sync real no está probado (P3).
+- El calendario completo de LaLiga y la importación de resultados están activos en producción (P3).
 
 ---
 
@@ -175,12 +175,14 @@ sesión del administrador (RLS) + Realtime.
 
 ## P4 — Operación y acabado
 
-- [ ] Desplegar en Vercel o plataforma equivalente.
-- [ ] Configurar dominio, variables de entorno y secretos.
-- [ ] Notificaciones y recordatorios de pronóstico/pago.
-- [ ] Generar una infografía para compartir.
-- [ ] Revisión final de accesibilidad, móvil y PWA.
-- [ ] Monitorización de errores.
+- [x] Desplegar en Vercel (`https://porra-argos.vercel.app`, `main` → producción automática).
+- [x] Configurar variables de entorno y secretos en Vercel (publishable key de Supabase y
+      `FOOTBALL_DATA_API_KEY` solo en servidor). Dominio propio: opcional, pendiente de decidir.
+- [x] Notificaciones y recordatorios de pronóstico/pago (locales, con consentimiento y PWA).
+- [x] Generar una infografía para compartir (PNG 1080×1350 desde Clasificación).
+- [x] Revisión final de accesibilidad (zoom, foco, motion), móvil y PWA instalable en Android e
+      iPhone (manifest validado, SW activo, `beforeinstallprompt`, iconos PNG y metas iOS).
+- [x] Monitorización de errores (`/api/health` + panel **Diagnóstico** para administradores).
 
 ---
 
