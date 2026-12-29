@@ -15,6 +15,7 @@ import { DiagnosticsPanel } from "./diagnostics-panel";
 import { GameSettingsPanel } from "./game-settings-panel";
 import { PaymentNoticePanel } from "./payment-notice-panel";
 import { PaymentRoster } from "./payment-roster";
+import { ResetPorraPanel } from "./reset-porra-panel";
 import { ResultsPanel } from "./results-panel";
 import { RolesPanel } from "./roles-panel";
 import { RoundControlPanel } from "./round-control-panel";
@@ -113,9 +114,14 @@ export function AdminView() {
       </div>
 
       {isOwner(session) ? (
-        <div className="mt-6">
-          <RolesPanel />
-        </div>
+        <>
+          <div className="mt-6">
+            <ResetPorraPanel onToast={showToast} />
+          </div>
+          <div className="mt-6">
+            <RolesPanel />
+          </div>
+        </>
       ) : null}
 
       <div className="mt-6">

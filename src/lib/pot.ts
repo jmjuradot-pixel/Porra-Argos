@@ -17,6 +17,7 @@ export type PotState = {
   blockCents: number;
   roundContributionCents: number;
   carryOverCents: number;
+  potOffsetCents: number;
   prizeCents: number;
   collectedCents: number;
   pendingCents: number;
@@ -48,11 +49,15 @@ export function computePot({
   rounds,
   feePerRoundCents,
   blockCents,
+  potOffsetCents = 0,
+  scoringEnabled = true,
 }: {
   roster: MemberPayment[];
   rounds: RoundData[];
   feePerRoundCents: number;
   blockCents: number;
+  potOffsetCents?: number;
+  scoringEnabled?: boolean;
 }): PotState {
   const participants = roster.length;
   const paid = roster.filter((member) => member.status === "paid");
@@ -61,14 +66,14 @@ export function computePot({
   const activeRound = getActiveRoundNumber();
   const roundContributionCents = participants * feePerRoundCents;
 
-  let carryOverCents = 0;
+  let carryOverCents = Math.max(0, potOffsetCents);
   let lastWinnerName: string | null = null;
   const payouts: PayoutRecord[] = [];
 
   for (const round of rounds) {
     carryOverCents += roundContributionCents;
 
-    if (round.winner) {
+    if (scoringEnabled && round.winner) {
       payouts.push({
         round: round.round,
         winnerName: round.winner.ticket.userName,
@@ -91,6 +96,7 @@ export function computePot({
     blockCents,
     roundContributionCents,
     carryOverCents,
+    potOffsetCents,
     prizeCents,
     collectedCents,
     pendingCents: totalCents - collectedCents,

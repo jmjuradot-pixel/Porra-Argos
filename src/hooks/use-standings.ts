@@ -52,22 +52,37 @@ export function useStandings() {
   const model = useMemo(() => {
     const rounds = collectRounds(results);
     const roundData = currentRoundData(rounds);
-    const generalStandings = buildGeneralStandings(rounds, sessionId);
-    const roundStandings = buildRoundStandings(roundData, sessionId);
-    const winner = toRoundWinner(roundData, sessionId);
-    const medals = buildMedals(rounds);
+    const generalStandings = config.scoringEnabled
+      ? buildGeneralStandings(rounds, sessionId)
+      : [];
+    const roundStandings = config.scoringEnabled
+      ? buildRoundStandings(roundData, sessionId)
+      : [];
+    const winner = config.scoringEnabled ? toRoundWinner(roundData, sessionId) : null;
+    const medals = config.scoringEnabled ? buildMedals(rounds) : [];
     const pot = computePot({
       roster,
       rounds,
       feePerRoundCents: config.feePerRoundCents,
       blockCents: config.feePerRoundCents * config.roundsPerPayment,
+      potOffsetCents: config.potOffsetCents,
+      scoringEnabled: config.scoringEnabled,
     });
     const ledger = buildLedger({ roster, pot });
 
     return { rounds, roundData, generalStandings, roundStandings, winner, medals, pot, ledger };
     // revision invalida el cálculo cuando cambian boletos o resultados en localStorage.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config.feePerRoundCents, config.roundsPerPayment, results, revision, roster, sessionId]);
+  }, [
+    config.feePerRoundCents,
+    config.roundsPerPayment,
+    config.scoringEnabled,
+    config.potOffsetCents,
+    results,
+    revision,
+    roster,
+    sessionId,
+  ]);
 
-  return { ...model, results, ready, activeRound, sessionId };
+  return { ...model, results, ready, activeRound, sessionId, scoringEnabled: config.scoringEnabled };
 }

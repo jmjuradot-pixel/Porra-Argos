@@ -5,7 +5,7 @@ import { useStandings } from "@/hooks/use-standings";
 import { formatEuro } from "@/lib/utils";
 
 export function PrizeSplit() {
-  const { pot } = useStandings();
+  const { pot, scoringEnabled } = useStandings();
 
   return (
     <section>
@@ -13,7 +13,9 @@ export function PrizeSplit() {
         <div>
           <h3 className="font-headline-sm text-headline-sm text-text-primary">Premios por jornada</h3>
           <p className="mt-0.5 font-body-sm text-body-sm text-text-secondary">
-            El bote se lo lleva el boleto perfecto
+            {scoringEnabled
+              ? "El bote se lo lleva el boleto perfecto"
+              : "Juego sin puntos · sin premios asignados"}
           </p>
         </div>
         <span className="font-label-badge text-[9px] uppercase tracking-[0.1em] text-text-tertiary">
@@ -32,8 +34,9 @@ export function PrizeSplit() {
                 Bote en juego J{pot.activeRound}
               </p>
               <p className="font-body-sm text-[10px] text-text-tertiary">
-                {pot.participants} × {formatEuro(pot.feePerRoundCents)}
-                {pot.carryOverCents > 0 ? ` + ${formatEuro(pot.carryOverCents)} acumulado` : ""}
+                {scoringEnabled
+                  ? `${pot.participants} × ${formatEuro(pot.feePerRoundCents)}${pot.carryOverCents > 0 ? ` + ${formatEuro(pot.carryOverCents)} acumulado` : ""}`
+                  : `Bote fijado: ${formatEuro(pot.prizeCents)}`}
               </p>
             </div>
           </div>

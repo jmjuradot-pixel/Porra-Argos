@@ -47,6 +47,8 @@ export type RoundWinner = {
 export type PorraConfig = {
   feePerRoundCents: number;
   roundsPerPayment: number;
+  scoringEnabled: boolean;
+  potOffsetCents: number;
 };
 
 export type ExtraMatch = {

@@ -53,7 +53,7 @@ export function PronosticosView() {
   useFixturesVersion();
   const { session } = useSession();
   const thirdMatch = useThirdMatch();
-  const { roundData, winner } = useStandings();
+  const { roundData, winner, scoringEnabled } = useStandings();
   const [tickets, setTickets] = useState<PredictionTicket[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -326,7 +326,7 @@ export function PronosticosView() {
                       {formatSubmittedAt(ticket.submittedAt)}
                     </p>
                   </div>
-                  {score ? (
+                  {score && scoringEnabled ? (
                     <div
                       className={cn(
                         "shrink-0 rounded-lg border px-2.5 py-1 text-center",

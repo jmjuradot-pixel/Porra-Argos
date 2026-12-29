@@ -15,7 +15,8 @@ type Tab = "general" | "jornada";
 
 export function ClasificacionView() {
   const [tab, setTab] = useState<Tab>("general");
-  const { activeRound, generalStandings, medals, pot, roundStandings, winner } = useStandings();
+  const { activeRound, generalStandings, medals, pot, roundStandings, winner, scoringEnabled } =
+    useStandings();
 
   const tabs: Array<{ id: Tab; label: string; icon: string }> = [
     { id: "general", label: "General", icon: "leaderboard" },
@@ -25,6 +26,31 @@ export function ClasificacionView() {
   const standings = tab === "general" ? generalStandings : roundStandings;
   const players = generalStandings.length;
   const seasonLabel = formatSeasonLabel();
+
+  if (!scoringEnabled) {
+    return (
+      <>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-headline-md text-headline-md text-text-primary">Clasificación</h2>
+            <p className="mt-0.5 font-body-sm text-body-sm text-text-secondary">
+              Temporada {seasonLabel} · Jornada {activeRound}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-xl border border-border-subtle bg-surface-card px-4 py-8 text-center">
+          <Icon className="text-[28px] text-text-tertiary" name="sports_score" />
+          <p className="mt-2 font-label-md text-label-md text-text-primary">Juego sin puntos</p>
+          <p className="mt-1 font-body-sm text-[11px] leading-relaxed text-text-secondary">
+            La puntuación está desactivada. Puedes enviar boletos y probar resultados; cuando el
+            administrador active los puntos, la clasificación y el bote se calcularán con los datos
+            existentes.
+          </p>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

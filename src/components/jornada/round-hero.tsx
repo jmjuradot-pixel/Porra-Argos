@@ -111,7 +111,7 @@ export function RoundHero({
             <div className="flex items-center gap-1.5">
               <Icon className="text-[14px] text-golden-ball" filled name="savings" />
               <span className="font-body-sm text-body-sm text-on-surface-variant">
-                Acumulado de jornadas anteriores
+                Bote acumulado / arrastre
               </span>
             </div>
             <span className="font-label-lg text-label-lg tabular-nums text-golden-ball">

@@ -44,7 +44,7 @@ export function ResultsPanel() {
   useFixturesVersion();
   const { session } = useSession();
   const thirdMatch = useThirdMatch();
-  const { activeRound } = useStandings();
+  const { activeRound, scoringEnabled } = useStandings();
   const [result, setResult] = useState<RoundResult>(() => initialResult(activeRound));
   const [tickets, setTickets] = useState<PredictionTicket[]>(() => getTickets());
   const [saving, setSaving] = useState(false);
@@ -280,7 +280,15 @@ export function ResultsPanel() {
         </article>
       </div>
 
-      {complete && preview ? (
+      {!scoringEnabled ? (
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-border-subtle bg-surface-card px-3 py-2.5">
+          <Icon className="mt-0.5 text-[16px] text-text-tertiary" name="info" />
+          <p className="font-body-sm text-[11px] text-text-secondary">
+            Juego sin puntos: puedes guardar y probar resultados, pero no se calculan puntos ni se
+            otorga el bote hasta que un administrador active la puntuación.
+          </p>
+        </div>
+      ) : complete && preview ? (
         <div
           className={cn(
             "mt-3 flex items-start gap-2 rounded-xl border px-3 py-2.5",
