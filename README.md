@@ -173,7 +173,9 @@ Con esa clave:
 - Cuando un administrador entra (o pulsa **Importar resultados de LaLiga** en Admin → Resultados),
   se importan a `results` los marcadores terminados de las jornadas con boletos. Los puntos se
   recalculan al instante y llegan a todos los móviles por Realtime.
-- `vercel.json` programa `GET /api/cron/fixtures` cada 6 horas para mantener la caché caliente.
+- `vercel.json` programa `GET /api/cron/fixtures` una vez al día (límite del plan Hobby de Vercel)
+  para mantener la caché caliente; además `/api/fixtures` se revalida cada 15 minutos al recibir
+  peticiones.
 
 Para generar una copia local de la temporada completa:
 

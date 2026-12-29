@@ -162,7 +162,8 @@ Objetivo: que la jornada y los resultados se actualicen sin trabajo manual.
       **Importar resultados de LaLiga**).
 - [x] Recalcular puntos cuando llega un resultado (derivado de `results` + Realtime).
 - [x] Compartir el override del tercer partido desde Supabase (`third_match_overrides`, P2.2).
-- [x] Ejecutar sync del calendario de forma programada (`vercel.json` → `/api/cron/fixtures`).
+- [x] Ejecutar sync del calendario de forma programada (`vercel.json` → `/api/cron/fixtures`, diario
+      por el límite del plan Hobby, más revalidación ISR de 15 min).
 
 **Criterio de cierre:** la próxima jornada aparece sola y los resultados se incorporan sin editar ficheros.
 
