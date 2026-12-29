@@ -1,0 +1,36 @@
+
+> porra-argos@0.1.0 dev
+> next dev
+
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.184.1:3000
+
+ ✓ Starting...
+ ✓ Ready in 5.7s
+ ○ Compiling /auth ...
+ ✓ Compiled /auth in 10.4s (814 modules)
+ GET /auth 200 in 1961ms
+ GET /auth 200 in 83ms
+ GET /auth 200 in 91ms
+ GET /auth 200 in 123ms
+ GET /auth 200 in 141ms
+ ○ Compiling / ...
+ ✓ Compiled / in 916ms (844 modules)
+ GET / 200 in 1172ms
+ GET /auth 200 in 56ms
+ GET /auth 200 in 23ms
+ GET /auth 200 in 55ms
+ GET / 200 in 34ms
+ GET / 200 in 85ms
+ GET / 200 in 115ms
+ ○ Compiling /pronosticos ...
+ ✓ Compiled /pronosticos in 721ms (838 modules)
+ GET /pronosticos 200 in 1057ms
+ ○ Compiling /admin ...
+ ✓ Compiled /admin in 828ms (866 modules)
+ GET /admin 200 in 1125ms
+ ○ Compiling /clasificacion ...
+ ✓ Compiled /clasificacion in 611ms (886 modules)
+ GET /clasificacion 200 in 1036ms
+ GET /pronosticos 200 in 99ms

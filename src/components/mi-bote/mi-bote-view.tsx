@@ -3,7 +3,6 @@ import { RemindersPanel } from "@/components/reminders-panel";
 import { BoteSummary } from "./bote-summary";
 import { LedgerList } from "./ledger-list";
 import { PaymentCard } from "./payment-card";
-import { PaymentDetails } from "./payment-details";
 import { PrizeSplit } from "./prize-split";
 
 export function MiBoteView() {
@@ -20,10 +19,6 @@ export function MiBoteView() {
 
       <div className="mt-4">
         <PaymentCard />
-      </div>
-
-      <div className="mt-6">
-        <PaymentDetails />
       </div>
 
       <div className="mt-6">

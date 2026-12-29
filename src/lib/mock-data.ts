@@ -13,11 +13,6 @@ if (typeof window !== "undefined") {
   });
 }
 
-export const organizer = {
-  name: "Organizador",
-  phone: "+34 600 123 456",
-};
-
 export const members: MemberPayment[] = [
   {
     id: "demo-marta",
