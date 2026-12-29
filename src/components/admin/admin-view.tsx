@@ -11,6 +11,7 @@ import { updateMemberPayment } from "@/lib/payments";
 import { isOwner, ROLE_LABELS } from "@/lib/roles";
 import type { MemberPayment } from "@/lib/types";
 import { AdminSummary } from "./admin-summary";
+import { DiagnosticsPanel } from "./diagnostics-panel";
 import { GameSettingsPanel } from "./game-settings-panel";
 import { PaymentNoticePanel } from "./payment-notice-panel";
 import { PaymentRoster } from "./payment-roster";
@@ -115,6 +116,10 @@ export function AdminView() {
           <RolesPanel />
         </div>
       ) : null}
+
+      <div className="mt-6">
+        <DiagnosticsPanel />
+      </div>
 
       <Toast message={toast} />
     </>

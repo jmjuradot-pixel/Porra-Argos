@@ -4,25 +4,9 @@ import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { Toast } from "@/components/toast";
 import { useSession } from "@/hooks/use-session";
+import { copyToClipboard } from "@/lib/clipboard";
 import { organizer } from "@/lib/mock-data";
 import { paymentConcept } from "@/lib/payments";
-
-async function copyToClipboard(value: string) {
-  try {
-    await navigator.clipboard.writeText(value);
-    return true;
-  } catch {
-    const textarea = document.createElement("textarea");
-    textarea.value = value;
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    const success = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return success;
-  }
-}
 
 export function PaymentDetails() {
   const [toast, setToast] = useState<string | null>(null);

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { useStandings } from "@/hooks/use-standings";
+import { formatSeasonLabel } from "@/lib/fixtures";
 import { cn } from "@/lib/utils";
 import { MedalsGrid } from "./medals-grid";
 import { Podium } from "./podium";
@@ -22,6 +23,7 @@ export function ClasificacionView() {
 
   const standings = tab === "general" ? generalStandings : roundStandings;
   const players = generalStandings.length;
+  const seasonLabel = formatSeasonLabel();
 
   return (
     <>
@@ -29,7 +31,7 @@ export function ClasificacionView() {
         <div>
           <h2 className="font-headline-md text-headline-md text-text-primary">Clasificación</h2>
           <p className="mt-0.5 font-body-sm text-body-sm text-text-secondary">
-            Temporada 26/27 · Jornada {activeRound}
+            Temporada {seasonLabel} · Jornada {activeRound}
           </p>
         </div>
         <div className="flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-card px-3 py-1.5">
@@ -85,7 +87,7 @@ export function ClasificacionView() {
             {tab === "general" ? "Tabla general" : "Puntos de la jornada"}
           </h3>
           <span className="font-body-sm text-[11px] text-text-tertiary">
-            {tab === "general" ? "Temporada 26/27" : `Jornada ${activeRound}`}
+            {tab === "general" ? `Temporada ${seasonLabel}` : `Jornada ${activeRound}`}
           </span>
         </div>
 

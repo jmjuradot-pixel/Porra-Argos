@@ -1,11 +1,16 @@
-const CACHE_NAME = "porra-argos-v3";
+const CACHE_NAME = "porra-argos-v4";
 const APP_SHELL = [
   "/",
+  "/auth",
+  "/pronosticos",
   "/clasificacion",
   "/mi-bote",
   "/admin",
   "/manifest.webmanifest",
   "/icon.svg",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/apple-touch-icon.png",
   "/logo.svg"
 ];
 
@@ -29,6 +34,23 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || "/";
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clients) => {
+        const existing = clients.find((client) => client.url.includes(self.location.origin));
+        if (existing) {
+          return existing.focus().then(() => existing.navigate(targetUrl));
+        }
+        return self.clients.openWindow(targetUrl);
+      })
+  );
+});
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
@@ -46,8 +68,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
         .catch(() => caches.match(request).then((cached) => cached || caches.match("/")))
@@ -59,6 +83,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icon") ||
     url.pathname.startsWith("/logo") ||
+    url.pathname === "/apple-touch-icon.png" ||
     url.pathname === "/manifest.webmanifest";
 
   if (isStaticAsset) {
@@ -67,8 +92,10 @@ self.addEventListener("fetch", (event) => {
         (cached) =>
           cached ||
           fetch(request).then((response) => {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
             return response;
           })
       )

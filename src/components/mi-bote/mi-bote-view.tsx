@@ -1,3 +1,4 @@
+import { formatSeasonLabel } from "@/lib/fixtures";
 import { BoteSummary } from "./bote-summary";
 import { LedgerList } from "./ledger-list";
 import { PaymentCard } from "./payment-card";
@@ -33,7 +34,7 @@ export function MiBoteView() {
       </div>
 
       <p className="mt-4 text-center font-body-sm text-[10px] text-text-tertiary">
-        Datos actualizados hace 2 minutos · Temporada 26/27
+        Datos sincronizados en tiempo real · Temporada {formatSeasonLabel()}
       </p>
     </>
   );

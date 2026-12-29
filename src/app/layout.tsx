@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AppShell } from "@/components/app-shell";
+import { ErrorMonitor } from "@/components/error-monitor";
 import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 
@@ -18,15 +19,13 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/icon.svg",
-    apple: "/icon.svg",
+    apple: "/apple-touch-icon.png",
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: "#090D12",
 };
@@ -47,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body className="flex min-h-screen flex-col bg-surface-base font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary">
+        <ErrorMonitor />
         <PwaRegister />
         <AppShell>{children}</AppShell>
       </body>

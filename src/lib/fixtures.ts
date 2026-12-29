@@ -245,6 +245,11 @@ export function getActiveRoundNumber() {
   return data.activeRound;
 }
 
+export function formatSeasonLabel() {
+  const season = data.season;
+  return `${String(season).slice(-2)}/${String(season + 1).slice(-2)}`;
+}
+
 export function getRoundLockAt() {
   const fixtures = activeFixtures();
   const firstFixture = fixtures[0];
