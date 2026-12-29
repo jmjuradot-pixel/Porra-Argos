@@ -37,7 +37,7 @@ export function PaymentNoticeBanner() {
           Cuota pendiente · {formatEuro(notice.amountCents)}
         </p>
         <p className="mt-0.5 font-body-sm text-[11px] text-text-secondary">
-          El organizador ha pedido un nuevo Bizum. Toca para ver cómo pagar.
+          El organizador ha pedido un nuevo Bizum. Toca para ver tu cuota.
         </p>
       </div>
       <Icon className="mt-1 text-[17px] text-text-tertiary" name="chevron_right" />
