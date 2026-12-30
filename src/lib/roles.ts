@@ -1,4 +1,4 @@
-import { listUsers, refreshSession, setLocalUserRole } from "./auth";
+import { getSession, listUsers, refreshSession, setLocalUserRole } from "./auth";
 import { getSupabase, isSupabaseEnabled } from "./supabase";
 import type { SessionUser, UserRole } from "./types";
 
@@ -21,7 +21,7 @@ export type ProfileEntry = {
 type ProfileRow = {
   id: string;
   name: string;
-  email: string | null;
+  email?: string | null;
   initials: string;
   role: string;
 };
@@ -44,7 +44,7 @@ function rowToProfile(row: ProfileRow): ProfileEntry {
   return {
     id: row.id,
     name: row.name,
-    email: row.email,
+    email: row.email ?? null,
     initials: row.initials,
     role: normalizeRole(row.role),
   };
@@ -57,9 +57,13 @@ export async function hydrateProfiles(): Promise<void> {
     return;
   }
 
+  const columns = isOwner(getSession())
+    ? "id, name, email, initials, role"
+    : "id, name, initials, role";
+
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, name, email, initials, role")
+    .select(columns)
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -67,7 +71,7 @@ export async function hydrateProfiles(): Promise<void> {
     return;
   }
 
-  cache = ((data ?? []) as ProfileRow[]).map(rowToProfile);
+  cache = ((data ?? []) as unknown as ProfileRow[]).map(rowToProfile);
   window.dispatchEvent(new Event(PROFILES_EVENT));
 }
 

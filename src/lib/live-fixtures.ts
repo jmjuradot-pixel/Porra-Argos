@@ -27,7 +27,7 @@ export async function syncLiveFixtures(): Promise<boolean> {
   }
 
   try {
-    const response = await fetch("/api/fixtures", { cache: "no-store" });
+    const response = await fetch("/api/fixtures");
 
     if (!response.ok) {
       return false;

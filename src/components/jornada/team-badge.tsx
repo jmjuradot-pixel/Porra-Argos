@@ -1,7 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+
+function resolveCrestSrc(crest?: string | null): string | null {
+  if (!crest) return null;
+  if (crest.startsWith("https://crests.football-data.org/")) {
+    return `/api/crest?url=${encodeURIComponent(crest)}`;
+  }
+  return crest;
+}
 
 export function TeamBadge({
   label,
@@ -14,9 +22,14 @@ export function TeamBadge({
   name?: string;
   className?: string;
 }) {
+  const src = resolveCrestSrc(crest);
   const [imgFailed, setImgFailed] = useState(false);
 
-  if (crest && !imgFailed) {
+  useEffect(() => {
+    setImgFailed(false);
+  }, [src]);
+
+  if (src && !imgFailed) {
     return (
       <span
         aria-hidden="true"
@@ -25,9 +38,10 @@ export function TeamBadge({
         <img
           alt={name ?? label}
           className="h-full w-full object-contain"
-          loading="lazy"
+          decoding="async"
+          key={src}
           onError={() => setImgFailed(true)}
-          src={crest}
+          src={src}
         />
       </span>
     );

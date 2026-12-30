@@ -24,12 +24,16 @@ const REALTIME_TABLES = [
   "profiles",
 ] as const;
 
+const REFRESH_COOLDOWN_MS = 60_000;
+
 let initPromise: Promise<void> | null = null;
 let refreshing = false;
+let lastLoadAt = 0;
 let subscribed = false;
 let realtimeSubscribed = false;
 
 async function loadAll(): Promise<void> {
+  lastLoadAt = Date.now();
   await Promise.all([
     syncLiveFixtures(),
     Promise.allSettled([
@@ -83,7 +87,7 @@ function subscribeRefresh() {
   subscribed = true;
 
   const refresh = () => {
-    if (refreshing) {
+    if (refreshing || Date.now() - lastLoadAt < REFRESH_COOLDOWN_MS) {
       return;
     }
 
