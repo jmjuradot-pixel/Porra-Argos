@@ -1,0 +1,39 @@
+🛠️ *PORRA ARGOS · GUÍA DEL ADMIN*
+
+🔗 https://porra-argos.vercel.app
+Hay dos roles: *Admin operativo* y *Admin técnico (owner)*. Los dos juegan.
+
+*1. Configuración inicial (una vez)*
+• *Ajustes de la porra*: cuota por jornada, jornadas por pago (2 € × 5 = bloque de 10 €) y *Bote actual* editable.
+• *Jugar con puntos*: activado puntúa y reparte bote; desactivado permite probar boletos y resultados sin clasificación ni premios.
+• *Partido desempate*: elige el partido 1X2 de cada jornada.
+• *Roles y permisos* (solo owner): player, admin u owner.
+
+*2. Flujo de cada jornada*
+1️⃣ *Partido desempate*: elígelo antes de abrir.
+2️⃣ *Cierre de apuestas*: comprueba que está abierto (o ábrelo manualmente). Al cerrarlo nadie más puede enviar boletos.
+3️⃣ *Resultados*: al terminar los partidos pulsa "Sincronizar LaLiga" o mete los marcadores a mano. Los puntos, la clasificación y el bote se recalculan solos en todos los móviles.
+4️⃣ *Aviso de cuota* (cada bloque de 5 jornadas): pulsa "Publicar aviso". Todos los pagos pasan a pendientes y los jugadores lo ven en la app.
+5️⃣ *Listado de pagos*: confirma o revierte cada Bizum cuando lo recibas.
+6️⃣ *Diagnóstico*: revisa el estado de la app y la conexión con LaLiga.
+
+*3. Bote*
+• Se calcula solo: cuota × jugadores + lo acumulado de jornadas sin ganador.
+• En *Ajustes* puedes fijar el importe exacto del bote (por ejemplo, el arrastre de la temporada pasada) o rectificarlo. Después sigue acumulando automáticamente.
+• Con "Jugar con puntos" activado, el boleto perfecto se lleva el bote; desactivado, no hay premios.
+
+*4. Reset de porra (solo owner)*
+• Sirve para empezar de cero cuando se acaben las pruebas: borra boletos, resultados, puntos, pagos y avisos, y fija el bote y la puntuación.
+• Tiene confirmación doble: marcar la casilla + escribir RESET. *No se puede deshacer.*
+• Hazlo antes de publicar el primer aviso de cuota oficial.
+
+*5. Recordatorios*
+• Los avisos de la app llegan al instante por Realtime.
+• Los recordatorios de cierre/pago son notificaciones locales: cada jugador debe activarlos en su móvil (en iPhone, con la app instalada).
+• No hay envío de emails ni SMS: los avisos importantes conviene reforzarlos por WhatsApp.
+
+*6. Buenas prácticas*
+• Cierra la jornada al inicio del primer partido.
+• Importa resultados al acabar cada partido para que la clasificación esté al día.
+• Revisa el Bizum antes de confirmar el pago.
+• Si cambias algo de configuración, avisa en el grupo.

@@ -1,0 +1,40 @@
+⚽ *PORRA ARGOS · GUÍA DEL JUGADOR*
+
+🔗 Entra en https://porra-argos.vercel.app
+📲 *Instálala como app*: Android → menú ⋮ de Chrome → "Instalar app"; iPhone → Compartir → "Añadir a pantalla de inicio". Así va a pantalla completa y podrás activar recordatorios.
+
+*1. Regístrate*
+Con email y contraseña. Tu alias es el nombre que verán los demás.
+
+*2. Cómo jugar*
+Cada jornada hay 2 partidos principales (Sevilla y Betis) + 1 partido de desempate.
+• Rellena el marcador exacto de los 2 principales.
+• Elige 1X2 del partido de desempate.
+• Elige tu *Bola de Oro* en uno de los 2 principales: duplica los puntos de ese partido.
+• Pulsa "Enviar boleto". Hay *1 boleto por jornada* y no se puede modificar después.
+• Solo se puede enviar mientras la jornada esté abierta.
+
+*3. Puntos*
+• Marcador exacto: 3 pts
+• Acertar el signo (1/X/2): 1 pt
+• Acertar el 1X2 del desempate: 1 pt
+• *Bola de Oro*: duplica los puntos de ese partido (exacto 6, signo 2)
+🏆 *Boleto perfecto* = los 2 marcadores exactos + el desempate acertado. Se lleva el bote.
+Desempates en clasificación: más exactos, más signos, desempate acertado y quién envió antes.
+
+*4. Pagos*
+• Cuota: 2 € por jornada, en bloques de 5 jornadas = *10 € por Bizum* (no es cuota anual).
+• Cuando toque pagar, el admin publica un aviso: lo verás en la app y en "Mi Bote → Tu cuota".
+• Haz Bizum al organizador con el concepto que aparece: *PORRA-ARGOS-TUNOMBRE*.
+• El admin lo confirma y tu cuota pasa a "Al día". Podrás ver tu justificante en la app.
+
+*5. El bote*
+Cada jornada suma 2 € por jugador. Si nadie hace boleto perfecto, el bote se acumula para la siguiente. El boleto perfecto se lleva todo el bote acumulado.
+
+*6. La app*
+• *Inicio*: jornada, partidos y boleto.
+• *Clasificación*: general y por jornada, medallas y rey de la jornada; puedes compartir una infografía.
+• *Mi Bote*: tu cuota, bote en juego, premios y recordatorios.
+• Los datos se actualizan al instante en todos los móviles. Puedes activar recordatorios locales de cierre y de pago.
+
+¡Suerte! 🍀

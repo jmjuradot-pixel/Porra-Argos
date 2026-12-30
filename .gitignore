@@ -9,6 +9,8 @@ yarn-debug.log*
 yarn-error.log*
 .env
 .env*.local
+.env*.smoke-bak
+.env.local.*
 src/data/fixtures-live.json
 .vercel
 *.tsbuildinfo
