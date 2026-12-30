@@ -1,16 +1,19 @@
 import { FIXTURES_EVENT, getActiveRound, getExtraMatches } from "./fixtures";
+import { getSelectedSecondMatchId, SECOND_MATCH_EVENT } from "./shared-predictions";
 import type { MemberPayment } from "./types";
 
-// Enlaces vivos: cuando /api/fixtures actualiza la jornada, estas constantes
-// se recalculan y los componentes que las leen muestran el calendario real.
-export let currentRound = getActiveRound();
+// Enlaces vivos: cuando /api/fixtures actualiza la jornada o cambia el 2º partido
+// en jornada de Derbi, estas constantes se recalculan al instante.
+export let currentRound = getActiveRound(getSelectedSecondMatchId());
 export let extraMatches = getExtraMatches();
 
 if (typeof window !== "undefined") {
-  window.addEventListener(FIXTURES_EVENT, () => {
-    currentRound = getActiveRound();
+  const refresh = () => {
+    currentRound = getActiveRound(getSelectedSecondMatchId());
     extraMatches = getExtraMatches();
-  });
+  };
+  window.addEventListener(FIXTURES_EVENT, refresh);
+  window.addEventListener(SECOND_MATCH_EVENT, refresh);
 }
 
 export const members: MemberPayment[] = [

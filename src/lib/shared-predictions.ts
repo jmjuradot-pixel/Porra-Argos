@@ -1,11 +1,11 @@
-import { getActiveRoundNumber, getDefaultThirdMatch } from "./fixtures";
-import { extraMatches } from "./mock-data";
+import { getActiveRoundNumber, getDefaultSecondMatch, getDefaultThirdMatch, getExtraMatches } from "./fixtures";
 import { getSupabase, isSupabaseEnabled } from "./supabase";
 import type { ExtraMatch, PredictionTicket, ThirdPick } from "./types";
 import { clampScore } from "./utils";
 
 export const TICKETS_EVENT = "porra-argos:tickets-change";
 export const THIRD_MATCH_EVENT = "porra-argos:third-match-change";
+export const SECOND_MATCH_EVENT = "porra-argos:second-match-change";
 
 export function ticketsKey(round: number) {
   return `porra-argos:tickets:jornada-${round}`;
@@ -13,6 +13,10 @@ export function ticketsKey(round: number) {
 
 export function thirdMatchKey(round: number) {
   return `porra-argos:third-match-jornada-${round}`;
+}
+
+export function secondMatchKey(round: number) {
+  return `porra-argos:second-match-jornada-${round}`;
 }
 
 const defaultThirdMatchId = getDefaultThirdMatch().id;
@@ -213,10 +217,12 @@ type TicketRow = {
 type ThirdMatchRow = {
   round_number: number;
   match_id: string;
+  second_match_id?: string | null;
 };
 
 let ticketsCache: Record<number, PredictionTicket[]> | null = null;
 let thirdMatchCache: Record<number, string> | null = null;
+let secondMatchCache: Record<number, string> | null = null;
 
 function rowToTicket(row: TicketRow): PredictionTicket {
   const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
@@ -271,19 +277,32 @@ export async function hydrateThirdMatch(): Promise<void> {
     return;
   }
 
-  const { data, error } = await supabase
+  let rows: ThirdMatchRow[] | null = null;
+  const withSecond = await supabase
     .from("third_match_overrides")
-    .select("round_number, match_id");
+    .select("round_number, match_id, second_match_id");
 
-  if (error) {
-    console.warn("[supabase] No se pudo cargar el partido desempate:", error.message);
-    return;
+  if (withSecond.error) {
+    const fallback = await supabase
+      .from("third_match_overrides")
+      .select("round_number, match_id");
+    if (fallback.error) {
+      console.warn("[supabase] No se pudo cargar el partido desempate:", fallback.error.message);
+      return;
+    }
+    rows = (fallback.data ?? []) as ThirdMatchRow[];
+  } else {
+    rows = (withSecond.data ?? []) as ThirdMatchRow[];
   }
 
-  thirdMatchCache = Object.fromEntries(
-    ((data ?? []) as ThirdMatchRow[]).map((row) => [row.round_number, row.match_id])
+  thirdMatchCache = Object.fromEntries(rows.map((row) => [row.round_number, row.match_id]));
+  secondMatchCache = Object.fromEntries(
+    rows
+      .filter((row) => Boolean(row.second_match_id))
+      .map((row) => [row.round_number, row.second_match_id as string])
   );
   window.dispatchEvent(new Event(THIRD_MATCH_EVENT));
+  window.dispatchEvent(new Event(SECOND_MATCH_EVENT));
 }
 
 export function ensureSeedTickets(round = getActiveRoundNumber()) {
@@ -402,9 +421,10 @@ export async function saveTicket(
 }
 
 export function getSelectedThirdMatch(): ExtraMatch {
+  const extras = getExtraMatches();
   if (isSupabaseEnabled()) {
     const selectedId = thirdMatchCache?.[getActiveRoundNumber()];
-    return extraMatches.find((match) => match.id === selectedId) ?? getDefaultThirdMatch();
+    return extras.find((match) => match.id === selectedId) ?? getDefaultThirdMatch();
   }
 
   if (typeof window === "undefined") {
@@ -412,11 +432,35 @@ export function getSelectedThirdMatch(): ExtraMatch {
   }
 
   const selectedId = window.localStorage.getItem(thirdMatchKey(getActiveRoundNumber()));
-  return extraMatches.find((match) => match.id === selectedId) ?? getDefaultThirdMatch();
+  return extras.find((match) => match.id === selectedId) ?? getDefaultThirdMatch();
+}
+
+export function getSelectedSecondMatchId(round = getActiveRoundNumber()): string | null {
+  if (isSupabaseEnabled()) {
+    return secondMatchCache?.[round] ?? null;
+  }
+
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  return window.localStorage.getItem(secondMatchKey(round));
+}
+
+export function getSelectedSecondMatch(): ExtraMatch {
+  const extras = getExtraMatches();
+  const thirdId = getSelectedThirdMatch().id;
+  const selectedId = getSelectedSecondMatchId();
+
+  return (
+    (selectedId ? extras.find((match) => match.id === selectedId) : undefined) ??
+    getDefaultSecondMatch(thirdId)
+  );
 }
 
 export async function setSelectedThirdMatch(matchId: string): Promise<void> {
-  const match = extraMatches.find((candidate) => candidate.id === matchId);
+  const extras = getExtraMatches();
+  const match = extras.find((candidate) => candidate.id === matchId);
 
   if (!match) {
     return;
@@ -441,4 +485,37 @@ export async function setSelectedThirdMatch(matchId: string): Promise<void> {
 
   window.localStorage.setItem(thirdMatchKey(round), match.id);
   window.dispatchEvent(new Event(THIRD_MATCH_EVENT));
+}
+
+export async function setSelectedSecondMatch(matchId: string): Promise<void> {
+  const extras = getExtraMatches();
+  const match = extras.find((candidate) => candidate.id === matchId);
+
+  if (!match) {
+    return;
+  }
+
+  const round = getActiveRoundNumber();
+  const thirdId = getSelectedThirdMatch().id;
+  const supabase = getSupabase();
+
+  if (supabase) {
+    const { error } = await supabase.from("third_match_overrides").upsert({
+      round_number: round,
+      match_id: thirdId,
+      second_match_id: match.id,
+      updated_at: new Date().toISOString(),
+    });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    secondMatchCache = { ...(secondMatchCache ?? {}), [round]: match.id };
+    window.dispatchEvent(new Event(SECOND_MATCH_EVENT));
+    return;
+  }
+
+  window.localStorage.setItem(secondMatchKey(round), match.id);
+  window.dispatchEvent(new Event(SECOND_MATCH_EVENT));
 }

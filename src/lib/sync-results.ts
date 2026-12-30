@@ -1,7 +1,7 @@
 import { getFixturesData, getActiveRoundNumber } from "./fixtures";
 import { isFixtureFinished } from "./football-data";
 import { getRoundResult, saveRoundResult } from "./results";
-import { getSelectedThirdMatch, getTicketsForRound } from "./shared-predictions";
+import { getSelectedSecondMatchId, getSelectedThirdMatch, getTicketsForRound } from "./shared-predictions";
 import { isSupabaseEnabled } from "./supabase";
 import type { Fixture, ThirdPick } from "./types";
 
@@ -108,7 +108,22 @@ export async function importFinishedResults(): Promise<ImportSummary> {
     }
 
     const sevilla = findMainFixture(roundMatches, "SEV");
-    const betis = findMainFixture(roundMatches, "BET");
+    let betis = findMainFixture(roundMatches, "BET");
+
+    // En jornada de Derbi (Sevilla vs Betis), `betis` apunta al 2º partido elegido
+    if (sevilla && betis && sevilla.id === betis.id) {
+      const secondId = round === activeRound ? getSelectedSecondMatchId(round) : null;
+      const extras = roundMatches.filter((m) => !isMainFixture(m) && isFixtureFinished(m));
+      const existing = getRoundResult(round);
+      const thirdId =
+        existing?.thirdMatchId ||
+        (round === activeRound ? getSelectedThirdMatch().id : "") ||
+        defaultThirdFixture(roundMatches)?.id;
+      betis =
+        (secondId ? extras.find((m) => m.id === secondId) : undefined) ??
+        extras.find((m) => m.id !== thirdId) ??
+        null;
+    }
 
     if (!sevilla || !betis) {
       continue;

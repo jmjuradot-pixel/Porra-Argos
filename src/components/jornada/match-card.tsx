@@ -61,7 +61,12 @@ export function MatchCard({
 
       <div className="flex flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
-          <TeamBadge className={match.home.badgeClass} label={match.home.badgeLabel} />
+          <TeamBadge
+            className={match.home.badgeClass}
+            crest={match.home.crest}
+            label={match.home.badgeLabel}
+            name={match.home.short}
+          />
           <div className="min-w-0 flex-1">
             <p className="truncate font-label-lg text-label-lg text-text-primary">{match.home.short}</p>
             <p className="font-body-sm text-body-sm text-text-tertiary">Local</p>
@@ -75,7 +80,12 @@ export function MatchCard({
         </div>
 
         <div className="flex items-center gap-3">
-          <TeamBadge className={match.away.badgeClass} label={match.away.badgeLabel} />
+          <TeamBadge
+            className={match.away.badgeClass}
+            crest={match.away.crest}
+            label={match.away.badgeLabel}
+            name={match.away.short}
+          />
           <div className="min-w-0 flex-1">
             <p className="truncate font-label-lg text-label-lg text-text-primary">{match.away.short}</p>
             <p className="font-body-sm text-body-sm text-text-tertiary">Visitante</p>

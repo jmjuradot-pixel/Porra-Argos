@@ -103,6 +103,7 @@ export type Team = {
   short: string;
   badgeLabel: string;
   badgeClass: string;
+  crest?: string | null;
 };
 
 export type Match = {

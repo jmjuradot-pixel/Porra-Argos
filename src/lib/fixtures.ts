@@ -100,6 +100,7 @@ function toTeam(team: FixtureTeam): Team {
     short: team.shortName || team.name,
     badgeLabel,
     badgeClass: getTeamStyle(badgeLabel),
+    crest: team.crest ?? null,
   };
 }
 
@@ -179,8 +180,22 @@ function activeFixtures() {
     .sort((left, right) => new Date(left.utcDate).getTime() - new Date(right.utcDate).getTime());
 }
 
-export function getActiveRound(): Round {
+export function isDerbyRound(roundNumber?: number): boolean {
+  const matches =
+    typeof roundNumber === "number"
+      ? data.matches.filter((fixture) => fixture.matchday === roundNumber)
+      : activeFixtures();
+
+  return matches.some((fixture) => {
+    const hasSevilla = fixture.home.tla === "SEV" || fixture.away.tla === "SEV";
+    const hasBetis = fixture.home.tla === "BET" || fixture.away.tla === "BET";
+    return hasSevilla && hasBetis;
+  });
+}
+
+export function getActiveRound(secondMatchId?: string | null): Round {
   const matches = new Map<string, Match>();
+  let derbyRound = false;
 
   for (const fixture of activeFixtures()) {
     if (!isMainFixture(fixture)) {
@@ -192,10 +207,31 @@ export function getActiveRound(): Round {
 
     if (hasSevilla) {
       matches.set(MAIN_SCORE_KEYS.sevilla, toMatch(fixture, MAIN_SCORE_KEYS.sevilla));
+      if (hasBetis) {
+        derbyRound = true;
+      }
     }
 
     if (hasBetis && !hasSevilla) {
       matches.set(MAIN_SCORE_KEYS.betis, toMatch(fixture, MAIN_SCORE_KEYS.betis));
+    }
+  }
+
+  // En jornada de Derbi (Sevilla vs Betis), el segundo partido de marcador exacto
+  // se cubre con el partido extra elegido por el organizador (o el prioritario distinto del 3º).
+  if (derbyRound && !matches.has(MAIN_SCORE_KEYS.betis)) {
+    const thirdId = getDefaultThirdMatch().id;
+    const extras = activeFixtures().filter((fixture) => !isMainFixture(fixture));
+    const chosen =
+      (secondMatchId ? extras.find((fixture) => fixture.id === secondMatchId) : undefined) ??
+      (() => {
+        const fallbackExtra = getDefaultSecondMatch(thirdId);
+        return extras.find((fixture) => fixture.id === fallbackExtra.id);
+      })() ??
+      extras[0];
+
+    if (chosen) {
+      matches.set(MAIN_SCORE_KEYS.betis, toMatch(chosen, MAIN_SCORE_KEYS.betis));
     }
   }
 
@@ -212,6 +248,26 @@ export function getExtraMatches(): ExtraMatch[] {
   return activeFixtures()
     .filter((fixture) => !isMainFixture(fixture))
     .map(toExtraMatch);
+}
+
+export function getDefaultSecondMatch(excludeId?: string): ExtraMatch {
+  const extras = getExtraMatches().filter((match) => match.id !== excludeId);
+
+  if (!extras.length) {
+    return getDefaultThirdMatch();
+  }
+
+  for (const tla of THIRD_MATCH_PRIORITY) {
+    const prioritized = extras.find(
+      (match) => match.home.badgeLabel === tla || match.away.badgeLabel === tla
+    );
+
+    if (prioritized) {
+      return prioritized;
+    }
+  }
+
+  return extras[0];
 }
 
 export function getDefaultThirdMatch(): ExtraMatch {
